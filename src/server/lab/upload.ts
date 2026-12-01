@@ -1,5 +1,4 @@
 import "server-only";
-import type { LabOrder } from "@/generated/prisma/client";
 import type { RecordDTO } from "@/contracts/records";
 import type { SessionUser } from "@/contracts/shared";
 import { authorize } from "@/server/auth/authorize";
@@ -13,24 +12,24 @@ export type UploadLabResultInput = {
   summary: string;
   buffer: Buffer;
   mimeType: storage.AllowedMimeType;
-  order?: LabOrder;
 };
 
 export async function uploadLabResultRecord(
   user: SessionUser,
   input: UploadLabResultInput,
 ): Promise<RecordDTO> {
-  const order =
-    input.order ??
-    (await db.labOrder.findUnique({
-      where: { id: input.orderId },
-    }));
+  const order = await db.labOrder.findUnique({ where: { id: input.orderId } });
 
   if (!order) {
     throw new ApiError("NOT_FOUND", "Lab order not found.");
   }
 
-  const decision = await authorize(user, "labResult:upload", {
+  let action: "labResult:upload" | "labOrder:list:lab" = "labResult:upload";
+  if (order.status !== "PENDING") {
+    action = "labOrder:list:lab";
+  }
+
+  const decision = await authorize(user, action, {
     kind: "labOrder",
     order,
   });

@@ -1,21 +1,35 @@
 import "server-only";
 import { db } from "@/server/db";
+import { lockUntilCommit } from "@/server/lock";
 import type { OtpStore, OtpTxn } from "./types";
 
 export const dbOtpStore: OtpStore = {
-  async create(txn: OtpTxn) {
-    await db.otpTransaction.create({ data: txn });
+  async createIfAllowed(txn: OtpTxn, since: Date, maxRequests: number) {
+    return db.$transaction(async (tx) => {
+      await lockUntilCommit(tx, "otp:" + txn.rateKey);
+
+      const recent = await tx.otpTransaction.count({
+        where: { rateKey: txn.rateKey, createdAt: { gte: since } },
+      });
+      if (recent >= maxRequests) {
+        return false;
+      }
+
+      await tx.otpTransaction.create({ data: txn });
+      return true;
+    });
   },
 
   async find(id: string) {
     return db.otpTransaction.findUnique({ where: { id: id } });
   },
 
-  async addWrongAttempt(id: string) {
-    await db.otpTransaction.update({
-      where: { id: id },
+  async takeAttempt(id: string, maxAttempts: number) {
+    const result = await db.otpTransaction.updateMany({
+      where: { id: id, usedAt: null, wrongAttempts: { lt: maxAttempts } },
       data: { wrongAttempts: { increment: 1 } },
     });
+    return result.count === 1;
   },
 
   async markUsed(id: string, at: Date) {
@@ -24,11 +38,5 @@ export const dbOtpStore: OtpStore = {
       data: { usedAt: at },
     });
     return result.count === 1;
-  },
-
-  async countSince(rateKey: string, since: Date) {
-    return db.otpTransaction.count({
-      where: { rateKey: rateKey, createdAt: { gte: since } },
-    });
   },
 };

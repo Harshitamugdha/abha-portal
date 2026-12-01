@@ -2,6 +2,11 @@ import bcrypt from "bcryptjs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AbhaAddressCreate, PatientRegisterRequest } from "@/contracts/auth";
 
+vi.mock("@/server/auth/login-limit", () => ({
+  takeLoginAttempt: vi.fn(),
+  clearLoginAttempts: vi.fn(),
+}));
+
 vi.mock("@/server/db", () => ({
   db: { abhaProfile: { findUnique: vi.fn() }, user: { create: vi.fn() } },
 }));

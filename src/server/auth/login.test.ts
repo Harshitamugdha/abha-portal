@@ -1,16 +1,24 @@
 import bcrypt from "bcryptjs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { loginStaff } from "./login";
+import { ApiError } from "@/server/http";
+import { loginStaff, loginWithAbhaPassword } from "./login";
 import { createStaffAccount } from "./register";
 
 vi.mock("@/server/db", () => ({
   db: {
     user: { findUnique: vi.fn(), create: vi.fn() },
     institution: { findUnique: vi.fn() },
+    abhaProfile: { findUnique: vi.fn() },
   },
 }));
 
+vi.mock("./login-limit", () => ({
+  takeLoginAttempt: vi.fn(),
+  clearLoginAttempts: vi.fn(),
+}));
+
 import { db } from "@/server/db";
+import { clearLoginAttempts, takeLoginAttempt } from "./login-limit";
 
 const passwordHash = bcrypt.hashSync("Demo@1234", 4);
 
@@ -67,6 +75,52 @@ describe("loginStaff", () => {
     vi.mocked(db.user.findUnique).mockResolvedValueOnce({ ...staffRow(true), role: "PATIENT" } as never);
 
     await expect(loginStaff("asha@x.test", "Demo@1234")).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
+  });
+});
+
+describe("password guess limit", () => {
+  it("staff: counts every try under the lower-case email, and a right password clears it", async () => {
+    vi.mocked(db.user.findUnique).mockResolvedValueOnce(staffRow(true) as never);
+    await loginStaff("Kavya@CityGen.test", "Demo@1234");
+
+    expect(takeLoginAttempt).toHaveBeenCalledWith("staff:kavya@citygen.test");
+    expect(clearLoginAttempts).toHaveBeenCalledWith("staff:kavya@citygen.test");
+  });
+
+  it("staff: a wrong password doesn't clear the count", async () => {
+    vi.mocked(db.user.findUnique).mockResolvedValueOnce(staffRow(true) as never);
+    await expect(loginStaff("kavya@citygen.test", "wrong-password")).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
+
+    expect(takeLoginAttempt).toHaveBeenCalledTimes(1);
+    expect(clearLoginAttempts).not.toHaveBeenCalled();
+  });
+
+  it("staff: when blocked, even the right password is refused", async () => {
+    vi.mocked(takeLoginAttempt).mockRejectedValueOnce(new ApiError("RATE_LIMITED"));
+
+    await expect(loginStaff("kavya@citygen.test", "Demo@1234")).rejects.toMatchObject({ code: "RATE_LIMITED" });
+    expect(db.user.findUnique).not.toHaveBeenCalled();
+  });
+
+  it("patient: the address and the number count as the same person", async () => {
+    const profile = {
+      abhaNumber: "91100012345678",
+      user: { id: "user-p", role: "PATIENT", name: "Patient", verified: true, passwordHash: passwordHash, memberships: [] },
+    };
+    vi.mocked(db.abhaProfile.findUnique).mockResolvedValue(profile as never);
+
+    await loginWithAbhaPassword("patient.one@abdm", "Demo@1234");
+    await loginWithAbhaPassword("91-1000-1234-5678", "Demo@1234");
+
+    expect(takeLoginAttempt).toHaveBeenNthCalledWith(1, "abha:91100012345678");
+    expect(takeLoginAttempt).toHaveBeenNthCalledWith(2, "abha:91100012345678");
+    expect(clearLoginAttempts).toHaveBeenCalledTimes(2);
+  });
+
+  it("patient: when blocked, even the right password is refused", async () => {
+    vi.mocked(takeLoginAttempt).mockRejectedValueOnce(new ApiError("RATE_LIMITED"));
+
+    await expect(loginWithAbhaPassword("91100012345678", "Demo@1234")).rejects.toMatchObject({ code: "RATE_LIMITED" });
   });
 });
 

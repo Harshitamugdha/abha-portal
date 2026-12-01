@@ -5,7 +5,8 @@ import { Icon } from "@/components/ui/icon";
 import { PageHead } from "@/components/ui/page-head";
 import { TopBar } from "@/components/ui/top-bar";
 import { getSession } from "@/server/auth/session";
-import { db } from "@/server/db";
+import { ApiError } from "@/server/http";
+import { getLabOrder } from "@/server/lab/get";
 import { OrderResultForm } from "./order-result-form";
 
 const LAB_LINKS = [{ href: "/lab", label: "Lab orders" }];
@@ -31,32 +32,14 @@ export default async function LabOrderDetailPage({ params }: PageProps) {
 
   const { orderId } = await params;
 
-  const order = await db.labOrder.findUnique({
-    where: { id: orderId },
-    select: {
-      id: true,
-      labInstitutionId: true,
-      tests: true,
-      status: true,
-      createdAt: true,
-      resultRecordId: true,
-      patient: { select: { name: true } },
-      orderedBy: { select: { name: true } },
-      labInstitution: { select: { name: true } },
-      resultRecord: {
-        select: {
-          id: true,
-          title: true,
-          summary: true,
-          occurredAt: true,
-          fileId: true,
-        },
-      },
-    },
-  });
-
-  if (!order || !user.institutionIds.includes(order.labInstitutionId)) {
-    notFound();
+  let order;
+  try {
+    order = await getLabOrder(user, orderId);
+  } catch (error) {
+    if (error instanceof ApiError && error.code === "NOT_FOUND") {
+      notFound();
+    }
+    throw error;
   }
 
   const isCompleted = order.status === "COMPLETED";
@@ -65,7 +48,7 @@ export default async function LabOrderDetailPage({ params }: PageProps) {
     <>
       <TopBar name={user.name} links={LAB_LINKS} />
       <main className="landing">
-        <PageHead kicker="Lab order" title={"Tests for " + order.patient.name} />
+        <PageHead kicker="Lab order" title={"Tests for " + order.patientName} />
 
         <div className="container dashboard">
           <Link href="/lab" className="accent-link icon-link">
@@ -82,33 +65,33 @@ export default async function LabOrderDetailPage({ params }: PageProps) {
                 </span>
               </dd>
               <dt>Patient</dt>
-              <dd>{order.patient.name}</dd>
+              <dd>{order.patientName}</dd>
               <dt>Ordered by</dt>
-              <dd>{order.orderedBy.name}</dd>
+              <dd>{order.orderedByName}</dd>
               <dt>Lab</dt>
-              <dd>{order.labInstitution.name}</dd>
+              <dd>{order.labInstitutionName}</dd>
               <dt>Ordered on</dt>
               <dd>{formatIST(order.createdAt)}</dd>
               <dt>Tests</dt>
               <dd>{order.tests.join(", ")}</dd>
             </dl>
 
-            {isCompleted && order.resultRecord && (
+            {isCompleted && order.result && (
               <section aria-labelledby="result-title">
                 <h2 id="result-title" className="form-section">
                   Result
                 </h2>
                 <dl className="summary">
                   <dt>Report</dt>
-                  <dd>{order.resultRecord.title}</dd>
+                  <dd>{order.result.title}</dd>
                   <dt>Completed on</dt>
-                  <dd>{formatIST(order.resultRecord.occurredAt)}</dd>
+                  <dd>{formatIST(order.result.occurredAt)}</dd>
                   <dt>Findings</dt>
-                  <dd className="pre-line">{order.resultRecord.summary || "No summary given."}</dd>
+                  <dd className="pre-line">{order.result.summary || "No summary given."}</dd>
                 </dl>
-                {order.resultRecord.fileId && (
+                {order.result.fileId && (
                   <a
-                    href={"/api/v1/files/" + order.resultRecord.fileId}
+                    href={"/api/v1/files/" + order.result.fileId}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn btn-secondary"

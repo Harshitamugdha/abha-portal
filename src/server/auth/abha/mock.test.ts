@@ -130,6 +130,20 @@ describe("wrong OTP", () => {
     expect(await errorCodeOf(provider.verifyOtp(txnId, "123456"))).toBe("OTP_INVALID");
   });
 
+  it("checks at most 3 guesses even when they all arrive together", async () => {
+    const { txnId } = await provider.requestOtp("91100000000001");
+    const store = provider.parts.store as MemoryOtpStore;
+
+    const guesses = [];
+    for (let i = 0; i < 12; i++) {
+      guesses.push(errorCodeOf(provider.verifyOtp(txnId, "00000" + (i % 10))));
+    }
+    await Promise.all(guesses);
+
+    const row = await store.find(txnId);
+    expect(row?.wrongAttempts).toBe(3);
+  });
+
   it("still accepts the right OTP after 2 wrong tries", async () => {
     const { txnId } = await provider.requestOtp("91100000000001");
     await errorCodeOf(provider.verifyOtp(txnId, "000000"));
@@ -181,6 +195,17 @@ describe("rate limit (3 requests per 10 minutes)", () => {
     await provider.requestOtp("91-1000-0000-0001");
 
     expect(await errorCodeOf(provider.requestOtp("asha.verma@abdm"))).toBe("RATE_LIMITED");
+  });
+
+  it("allows only 3 requests even when 10 arrive together", async () => {
+    const requests = [];
+    for (let i = 0; i < 10; i++) {
+      requests.push(errorCodeOf(provider.requestOtp("91100000000001")));
+    }
+    const codes = await Promise.all(requests);
+
+    const accepted = codes.filter((code) => code === "NO ERROR");
+    expect(accepted.length).toBe(3);
   });
 
   it("allows a new request once 10 minutes have passed", async () => {

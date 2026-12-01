@@ -11,7 +11,12 @@ vi.mock("@/server/db", () => ({
       create: vi.fn(),
       updateMany: vi.fn(),
     },
+    $transaction: vi.fn(),
   },
+}));
+
+vi.mock("@/server/lock", () => ({
+  lockUntilCommit: vi.fn(),
 }));
 
 vi.mock("@/server/auth/authorize", () => ({
@@ -20,6 +25,7 @@ vi.mock("@/server/auth/authorize", () => ({
 
 import { authorize } from "@/server/auth/authorize";
 import { db } from "@/server/db";
+import { lockUntilCommit } from "@/server/lock";
 
 const kavya: SessionUser = {
   id: "user-kavya",
@@ -67,6 +73,9 @@ const request = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.mocked(db.$transaction).mockImplementation(async (work: unknown) => {
+    return (work as (tx: unknown) => Promise<unknown>)(db);
+  });
 });
 
 describe("createRequest", () => {
@@ -94,6 +103,19 @@ describe("createRequest", () => {
     const consent = await createRequest(kavya, request);
     expect(consent.id).toBe("consent-1");
     expect(db.consentGrant.create).not.toHaveBeenCalled();
+  });
+
+  it("locks this doctor and patient before looking, so two requests at once can't both be created", async () => {
+    vi.mocked(authorize).mockResolvedValueOnce({ allowed: true, reason: "ROLE" });
+    vi.mocked(db.user.findUnique).mockResolvedValueOnce({ id: "user-asha", role: "PATIENT" } as never);
+    vi.mocked(db.consentGrant.findFirst).mockResolvedValueOnce(consentRow("REQUESTED") as never);
+
+    await createRequest(kavya, request);
+
+    expect(lockUntilCommit).toHaveBeenCalledWith(db, "consent:user-kavya:user-asha");
+    const lockOrder = vi.mocked(lockUntilCommit).mock.invocationCallOrder[0];
+    const lookOrder = vi.mocked(db.consentGrant.findFirst).mock.invocationCallOrder[0];
+    expect(lockOrder).toBeLessThan(lookOrder);
   });
 
   it("refuses a new request while the doctor still has an active consent", async () => {
@@ -229,14 +251,20 @@ describe("denyRequest and revokeGrant", () => {
     await expect(revokeGrant(asha, "consent-1")).rejects.toMatchObject({ code: "CONFLICT" });
   });
 
-  it("revoke sets REVOKED, guarded by status GRANTED", async () => {
+  it("revoke ends this consent and any other active one for the same doctor, guarded by status GRANTED", async () => {
     vi.mocked(db.consentGrant.findUnique).mockResolvedValue(consentRow("GRANTED") as never);
     vi.mocked(authorize).mockResolvedValueOnce({ allowed: true, reason: "OWNER" });
     vi.mocked(db.consentGrant.updateMany).mockResolvedValueOnce({ count: 1 });
 
     await revokeGrant(asha, "consent-1");
     expect(db.consentGrant.updateMany).toHaveBeenCalledWith({
-      where: { id: "consent-1", status: "GRANTED" },
+      where: {
+        status: "GRANTED",
+        OR: [
+          { id: "consent-1" },
+          { patientId: "user-asha", doctorId: "user-kavya", validTo: { gt: expect.any(Date) } },
+        ],
+      },
       data: { status: "REVOKED" },
     });
   });

@@ -228,6 +228,7 @@ export const HINDI: Record<string, string> = {
   "Opened a file": "एक फ़ाइल खोली",
   "Added a record": "एक रिकॉर्ड जोड़ा",
   "Ordered a lab test": "लैब जाँच का ऑर्डर दिया",
+  "Viewed a lab order": "लैब ऑर्डर देखा",
   "Uploaded a lab result": "लैब परिणाम अपलोड किया",
   "Asked for access": "पहुँच का अनुरोध किया",
   "Checked their consent": "अपनी सहमति जाँची",

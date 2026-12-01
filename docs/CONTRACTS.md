@@ -46,7 +46,7 @@
 | 404 | `NOT_FOUND` | Doesn't exist **or** non-doctor isn't allowed to know it exists (D10) |
 | 409 | `CONFLICT` | e.g. prescription already dispensed, consent already decided |
 | 413 | `FILE_TOO_LARGE` | Upload over 5 MB |
-| 429 | `RATE_LIMITED` | OTP requested too often (max 3 per 10 min per ABHA) |
+| 429 | `RATE_LIMITED` | OTP requested too often (max 3 per 10 min per ABHA), or 5 wrong passwords in 10 min for one account |
 | 500 | `INTERNAL` | Anything else. Never leak a stack trace or Prisma message |
 
 Helpers in `src/server/http.ts`: `apiError(code, message?, details?)` for Route Handlers,
@@ -186,6 +186,13 @@ model OtpTransaction {         // one row per OTP request; replaces the in-memor
   @@index([rateKey, createdAt])
 }
 
+model LoginAttempt {           // one row per password try; cleared by a right password
+  id        String   @id @default(cuid())
+  key       String                       // "staff:<email>" or "abha:<number>"
+  createdAt DateTime @default(now())     // 5 per key per 10 minutes, then RATE_LIMITED
+  @@index([key, createdAt])
+}
+
 model FileObject {
   id        String   @id @default(cuid())
   key       String                       // StoredFile.key, never a public URL
@@ -264,7 +271,8 @@ is treating them). The record written is then readable by the doctor as author (
   `[]` (then the data function returns an empty page).
 - **Resources per action:** `record:create:self`, `record:create:clinical`, `labOrder:create`,
   `consent:request`, `patient:lookup`, `audit:read:self`, `profile:manage:self` and `consent:list` take
-  `{ kind: 'patient', patientId }`; `file:read` takes the owning `record`; `record:delete:self` takes the `record`; `labOrder:list:lab`,
+  `{ kind: 'patient', patientId }`; `file:read` takes the owning `record`; `record:delete:self` takes the `record`; `labOrder:list:lab` takes
+  `{ kind: 'none' }` for the list and `{ kind: 'labOrder', order }` to open one order (so the patient's log shows it);
   `institution:manage`, `staff:verify`, `audit:read:all` take `{ kind: 'none' }`. A wrong kind is denied
   (`FORBIDDEN`, reason `BAD_RESOURCE`).
 - **Audit reasons:** `OWNER`, `ROLE`, `AUTHOR`, `CONSENT`, `NO_ACTIVE_CONSENT`, `SCOPE_EXCLUDED`,

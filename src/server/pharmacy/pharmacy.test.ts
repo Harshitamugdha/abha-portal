@@ -130,6 +130,28 @@ describe("pharmacy server functions", () => {
     });
   });
 
+  it("a refused dispense is audited as a lookup, so the patient's log never says dispensed twice", async () => {
+    const alreadyDispensedRow = {
+      ...mockPrescriptionRow,
+      dispensedAt: new Date("2026-11-20T10:00:00Z"),
+    };
+    vi.mocked(db.prescription.findUnique).mockResolvedValueOnce(alreadyDispensedRow as never);
+    vi.mocked(authorize).mockResolvedValueOnce({ allowed: true, reason: "ROLE" });
+
+    await expect(dispensePrescription(pharmacyUser, "rec-asha-rx")).rejects.toMatchObject({ code: "CONFLICT" });
+    expect(authorize).toHaveBeenCalledTimes(1);
+    expect(authorize).toHaveBeenCalledWith(pharmacyUser, "prescription:lookup", expect.anything());
+  });
+
+  it("an expired prescription is audited as a lookup and gives CONFLICT", async () => {
+    const expiredRow = { ...mockPrescriptionRow, expiresAt: new Date(Date.now() - 10000) };
+    vi.mocked(db.prescription.findUnique).mockResolvedValueOnce(expiredRow as never);
+    vi.mocked(authorize).mockResolvedValueOnce({ allowed: true, reason: "ROLE" });
+
+    await expect(dispensePrescription(pharmacyUser, "rec-asha-rx")).rejects.toMatchObject({ code: "CONFLICT" });
+    expect(authorize).toHaveBeenCalledWith(pharmacyUser, "prescription:lookup", expect.anything());
+  });
+
   it("rejects the second of two dispenses at the same moment with CONFLICT", async () => {
     vi.mocked(db.prescription.findUnique).mockResolvedValueOnce(mockPrescriptionRow as never);
     vi.mocked(authorize).mockResolvedValueOnce({ allowed: true, reason: "ROLE" });

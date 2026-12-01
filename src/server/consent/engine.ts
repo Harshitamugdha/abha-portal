@@ -1,10 +1,11 @@
 import "server-only";
 import type { ConsentApprove, ConsentDTO, ConsentListQuery, ConsentRequest } from "@/contracts/consent";
 import type { ConsentStatus, Page, SessionUser } from "@/contracts/shared";
-import type { ConsentGrant } from "@/generated/prisma/client";
+import type { ConsentGrant, Prisma } from "@/generated/prisma/client";
 import { authorize, type Decision } from "@/server/auth/authorize";
 import { db } from "@/server/db";
 import { ApiError } from "@/server/http";
+import { lockUntilCommit } from "@/server/lock";
 import { addDays, chooseInstitution, displayStatus, narrowScopes } from "./rules";
 
 const withNames = {
@@ -68,8 +69,13 @@ async function loadOwnConsent(user: SessionUser, consentId: string) {
   return consent;
 }
 
-export async function activeGrant(patientId: string, doctorId: string, now: Date) {
-  return db.consentGrant.findFirst({
+export async function activeGrant(
+  patientId: string,
+  doctorId: string,
+  now: Date,
+  client: Prisma.TransactionClient = db,
+) {
+  return client.consentGrant.findFirst({
     where: {
       patientId: patientId,
       doctorId: doctorId,
@@ -95,31 +101,35 @@ export async function createRequest(user: SessionUser, input: ConsentRequest): P
     throw new ApiError("VALIDATION_FAILED", "Choose the institution you are requesting for.");
   }
 
-  const open = await db.consentGrant.findFirst({
-    where: { patientId: input.patientId, doctorId: user.id, status: "REQUESTED" },
-    include: withNames,
-  });
-  if (open) {
-    return toConsentDTO(open, new Date());
-  }
+  return db.$transaction(async (tx) => {
+    await lockUntilCommit(tx, "consent:" + user.id + ":" + input.patientId);
 
-  const active = await activeGrant(input.patientId, user.id, new Date());
-  if (active) {
-    throw new ApiError("CONFLICT", "You already have access to this patient. Ask again after it ends or is revoked.");
-  }
+    const open = await tx.consentGrant.findFirst({
+      where: { patientId: input.patientId, doctorId: user.id, status: "REQUESTED" },
+      include: withNames,
+    });
+    if (open) {
+      return toConsentDTO(open, new Date());
+    }
 
-  const created = await db.consentGrant.create({
-    data: {
-      patientId: input.patientId,
-      doctorId: user.id,
-      institutionId: institutionId,
-      scopes: input.scopes,
-      purpose: input.purpose,
-      durationDays: input.durationDays,
-    },
-    include: withNames,
+    const active = await activeGrant(input.patientId, user.id, new Date(), tx);
+    if (active) {
+      throw new ApiError("CONFLICT", "You already have access to this patient. Ask again after it ends or is revoked.");
+    }
+
+    const created = await tx.consentGrant.create({
+      data: {
+        patientId: input.patientId,
+        doctorId: user.id,
+        institutionId: institutionId,
+        scopes: input.scopes,
+        purpose: input.purpose,
+        durationDays: input.durationDays,
+      },
+      include: withNames,
+    });
+    return toConsentDTO(created, new Date());
   });
-  return toConsentDTO(created, new Date());
 }
 
 export async function approveRequest(user: SessionUser, input: ConsentApprove): Promise<ConsentDTO> {
@@ -181,7 +191,13 @@ export async function revokeGrant(user: SessionUser, consentId: string): Promise
   }
 
   const result = await db.consentGrant.updateMany({
-    where: { id: consent.id, status: "GRANTED" },
+    where: {
+      status: "GRANTED",
+      OR: [
+        { id: consent.id },
+        { patientId: consent.patientId, doctorId: consent.doctorId, validTo: { gt: new Date() } },
+      ],
+    },
     data: { status: "REVOKED" },
   });
   if (result.count === 0) {

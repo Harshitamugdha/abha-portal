@@ -80,7 +80,13 @@ export async function dispensePrescription(user: SessionUser, recordId: string):
     throw new ApiError("NOT_FOUND", "Prescription not found");
   }
 
-  const decision = await authorize(user, "prescription:dispense", {
+  const now = new Date();
+  let action: "prescription:dispense" | "prescription:lookup" = "prescription:dispense";
+  if (rx.dispensedAt || rx.expiresAt < now) {
+    action = "prescription:lookup";
+  }
+
+  const decision = await authorize(user, action, {
     kind: "prescription",
     prescription: {
       recordId: rx.recordId,
@@ -97,7 +103,6 @@ export async function dispensePrescription(user: SessionUser, recordId: string):
     throw new ApiError(decision.code, "You cannot dispense this prescription");
   }
 
-  const now = new Date();
   if (rx.expiresAt < now) {
     throw new ApiError("CONFLICT", "Prescription has expired");
   }
