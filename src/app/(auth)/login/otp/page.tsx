@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AuthHelp, AuthShell } from "@/components/ui/auth-art";
 import { PublicNav } from "@/components/ui/public-nav";
 import { OtpForm } from "./otp-form";
+import { T } from "@/i18n/t";
 
 function text(value: string | string[] | undefined) {
   if (typeof value === "string") {
@@ -20,14 +21,14 @@ export default async function OtpPage(props: PageProps<"/login/otp">) {
       <main className="auth-page band">
         <div className="container">
           <AuthShell art="patient" caption="Your health records in one place. Doctors see them only when you say yes.">
-            <p className="step-label">Step 2 of 2</p>
-            <h1 className="auth-title">Enter the OTP</h1>
+            <p className="step-label"><T>Step 2 of 2</T></p>
+            <h1 className="auth-title"><T>Enter the OTP</T></h1>
 
             {!txnId && (
               <div className="form-card">
-                <p>Your login has expired.</p>
+                <p><T>Your login has expired.</T></p>
                 <Link className="btn btn-accent" href="/login">
-                  Start again
+                  <T>Start again</T>
                 </Link>
               </div>
             )}
@@ -42,9 +43,9 @@ export default async function OtpPage(props: PageProps<"/login/otp">) {
                 />
                 <AuthHelp title="Didn't get the OTP?">
                   <ul>
-                    <li>It can take up to a minute to arrive. Check your spam folder too.</li>
-                    <li>You can ask for a new one after 30 seconds.</li>
-                    <li>The OTP works for 5 minutes and only once.</li>
+                    <li><T>It can take up to a minute to arrive. Check your spam folder too.</T></li>
+                    <li><T>You can ask for a new one after 30 seconds.</T></li>
+                    <li><T>The OTP works for 5 minutes and only once.</T></li>
                   </ul>
                 </AuthHelp>
               </>

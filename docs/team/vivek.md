@@ -119,9 +119,11 @@ form), login, and Ravuri's pharmacy and admin screens.
   in the HTML, time to first content). That's the "compare rendering strategies" practical.
 
 ## Phase 8 — Hindi/English + Lighthouse
-- Language toggle on the landing page and the patient nav: a `messages/en.json` + `messages/hi.json`
-  dictionary, the choice kept in a cookie (not `localStorage`), read on the server so the first render
-  is already in the right language. Public and patient-nav strings only, not clinical content.
+- Language toggle on every public, login and patient page. English text is the key: `<T>Log out</T>` looks
+  it up in `src/i18n/hindi.ts`. The choice is kept in the `lang` cookie (not `localStorage`). The landing,
+  login and patient layouts read it on the server, so the first render is already right; the ISR
+  institution pages switch in the browser so they stay cached. Interface text only, not clinical content.
+  Staff areas stay in English.
 - Lighthouse on the landing page and institution directory; record performance, accessibility and SEO
   scores in your log, fix what's red.
 
@@ -135,11 +137,11 @@ client components). Plus: **a doctor at two institutions.** A consent request ca
 the doctor is acting for. If they have more than one, ask in the form; don't take `[0]`.
 
 # PART D — DONE MEANS
-- [ ] Demo steps 1 (timeline), 2, 3 (form), 5, 6, 7 work on the deployed build
-- [ ] Encounter form, optimistic prescription, intercepting modal, parallel dashboard, Hindi/English toggle all working
-- [ ] Out-of-scope records never appear in any network response
-- [ ] Files can't be fetched without an authorized session
-- [ ] `patient/*` and `doctor/*` are dynamic; only `(public)/*` is static/ISR
+- [x] Demo steps 1 (timeline), 2, 3 (form), 5, 6, 7 work on the deployed build
+- [x] Encounter form, optimistic prescription, intercepting modal, parallel dashboard, Hindi/English toggle all working
+- [x] Out-of-scope records never appear in any network response
+- [x] Files can't be fetched without an authorized session
+- [x] `patient/*` and `doctor/*` are dynamic; only `(public)/*` is static/ISR
 
 # PART E — VIVA QUESTIONS
 1. What does the intercepting route do on a hard refresh, and why?

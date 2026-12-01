@@ -6,6 +6,7 @@ import { getSession } from "@/server/auth/session";
 import { ApiError } from "@/server/http";
 import { getRecord } from "@/server/records/list";
 import { PATIENT_LINKS } from "../../patient-links";
+import { T } from "@/i18n/t";
 
 type PageProps = {
   params: Promise<{
@@ -37,7 +38,7 @@ export default async function PatientRecordDetailPage(props: PageProps) {
       <main className="landing">
         <section className="band">
           <div className="container page-head">
-            <p className="step-label">Record details</p>
+            <p className="step-label"><T>Record details</T></p>
             <h1 className="auth-title">{record.title}</h1>
           </div>
         </section>
@@ -45,7 +46,7 @@ export default async function PatientRecordDetailPage(props: PageProps) {
         <div className="container dashboard">
           <div className="mb-4">
             <Link href="/patient/records" className="accent-link">
-              ← Back to health records
+              <T>← Back to health records</T>
             </Link>
           </div>
 

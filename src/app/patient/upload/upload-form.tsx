@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { uploadDocument } from "@/app/actions/records";
 import type { InstitutionChoice } from "@/server/records/institutions";
+import { T } from "@/i18n/t";
+import { useT } from "@/i18n/language-provider";
 
 export function UploadDocumentForm({
   institutions,
@@ -12,6 +14,7 @@ export function UploadDocumentForm({
   institutions: InstitutionChoice[];
 }) {
   const router = useRouter();
+  const t = useT();
   const [isPending, startTransition] = useTransition();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
@@ -66,27 +69,27 @@ export function UploadDocumentForm({
       <form onSubmit={handleSubmit} className="form-card">
         {errorMsg && (
           <div className="alert-panel" role="alert">
-            <p className="error font-medium">{errorMsg}</p>
+            <p className="error font-medium">{t(errorMsg)}</p>
           </div>
         )}
 
         <label className="label">
-          <span>Document title</span>
+          <span><T>Document title</T></span>
           <input
             type="text"
             name="title"
             required
-            placeholder="e.g. Discharge summary 2024"
+            placeholder={t("e.g. Discharge summary 2024")}
             className="input"
             disabled={isPending}
           />
           {fieldErrors.title && (
-            <span className="error text-xs">{fieldErrors.title[0]}</span>
+            <span className="error text-xs">{t(fieldErrors.title[0])}</span>
           )}
         </label>
 
         <label className="label">
-          <span>Date of document (IST)</span>
+          <span><T>Date of document (IST)</T></span>
           <input
             type="date"
             name="occurredAt"
@@ -95,12 +98,12 @@ export function UploadDocumentForm({
             disabled={isPending}
           />
           {fieldErrors.occurredAt && (
-            <span className="error text-xs">{fieldErrors.occurredAt[0]}</span>
+            <span className="error text-xs">{t(fieldErrors.occurredAt[0])}</span>
           )}
         </label>
 
         <label className="label">
-          <span>Hospital or clinic</span>
+          <span><T>Hospital or clinic</T></span>
           <select
             name="institutionId"
             required
@@ -109,7 +112,7 @@ export function UploadDocumentForm({
             disabled={isPending}
           >
             <option value="" disabled>
-              Select institution…
+              <T>Select institution…</T>
             </option>
             {institutions.map((inst) => (
               <option key={inst.id} value={inst.id}>
@@ -118,12 +121,12 @@ export function UploadDocumentForm({
             ))}
           </select>
           {fieldErrors.institutionId && (
-            <span className="error text-xs">{fieldErrors.institutionId[0]}</span>
+            <span className="error text-xs">{t(fieldErrors.institutionId[0])}</span>
           )}
         </label>
 
         <label className="label">
-          <span>File (PDF, PNG, or JPEG up to 5 MB)</span>
+          <span><T>File (PDF, PNG, or JPEG up to 5 MB)</T></span>
           <input
             type="file"
             name="file"
@@ -133,7 +136,7 @@ export function UploadDocumentForm({
             disabled={isPending}
           />
           {fieldErrors.file && (
-            <span className="error text-xs">{fieldErrors.file[0]}</span>
+            <span className="error text-xs">{t(fieldErrors.file[0])}</span>
           )}
         </label>
 
@@ -143,10 +146,10 @@ export function UploadDocumentForm({
             disabled={isPending}
             className="btn btn-accent"
           >
-            {isPending ? "Uploading document…" : "Upload document"}
+            {isPending ? t("Uploading document…") : t("Upload document")}
           </button>
           <Link href="/patient/records" className="btn btn-secondary">
-            Cancel
+            <T>Cancel</T>
           </Link>
         </div>
       </form>

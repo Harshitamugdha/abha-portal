@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCountdown } from "./use-countdown";
+import { T } from "@/i18n/t";
+import { useT } from "@/i18n/language-provider";
 
 const NETWORK_ERROR = "Could not reach the server. Check your connection and try again.";
 
@@ -16,6 +18,7 @@ type OtpFormProps = {
 
 export function OtpForm({ firstTxnId, maskedMobile, abha, firstDevOtp }: OtpFormProps) {
   const router = useRouter();
+  const t = useT();
   const countdown = useCountdown(30);
   const [txnId, setTxnId] = useState(firstTxnId);
   const [devOtp, setDevOtp] = useState(firstDevOtp);
@@ -79,13 +82,14 @@ export function OtpForm({ firstTxnId, maskedMobile, abha, firstDevOtp }: OtpForm
   return (
     <form className="form-card" onSubmit={verify}>
       <p>
-        We sent a 6-digit OTP to the email address or mobile number linked to your ABHA (mobile ending{" "}
-        <strong>{maskedMobile}</strong>).
+        {t("We sent a 6-digit OTP to the email address or mobile number linked to your ABHA (mobile ending {mobile}).", {
+          mobile: maskedMobile,
+        })}
       </p>
-      {devOtp && <p className="hint">Demo OTP: {devOtp}</p>}
+      {devOtp && <p className="hint">{t("Demo OTP: {otp}", { otp: devOtp })}</p>}
       <label className="label">
-        OTP
-        <span className="field-hint">6 digits</span>
+        {t("OTP")}
+        <span className="field-hint"><T>6 digits</T></span>
         <input
           className="input input-short"
           value={otp}
@@ -100,23 +104,23 @@ export function OtpForm({ firstTxnId, maskedMobile, abha, firstDevOtp }: OtpForm
 
       {error && (
         <p className="error" role="alert">
-          {error}
+          {t(error)}
         </p>
       )}
 
       <div className="form-actions">
         <button className="btn btn-secondary" type="button" disabled={busy || countdown.left > 0} onClick={resend}>
-          {countdown.left > 0 ? "Resend OTP in " + countdown.left + "s" : "Resend OTP"}
+          {countdown.left > 0 ? t("Resend OTP in {seconds}s", { seconds: countdown.left }) : t("Resend OTP")}
         </button>
         <button className="btn btn-accent btn-large" type="submit" disabled={busy}>
-          Verify and log in
+          <T>Verify and log in</T>
         </button>
       </div>
 
       <p className="form-footer">
-        Wrong ABHA?{" "}
+        <T>Wrong ABHA?</T>{" "}
         <Link className="accent-link" href="/login">
-          Use a different one
+          <T>Use a different one</T>
         </Link>
       </p>
     </form>

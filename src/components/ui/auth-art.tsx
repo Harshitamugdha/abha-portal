@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { T } from "@/i18n/t";
 
 type AuthShellProps = {
   art: "patient" | "staff";
@@ -20,7 +21,7 @@ export function AuthShell({ art, caption, aside, children }: AuthShellProps) {
         <div className="auth-visual-art">
           <Image src={photo} alt="" fill sizes="600px" priority />
         </div>
-        <p className="auth-visual-caption">{caption}</p>
+        <p className="auth-visual-caption"><T>{caption}</T></p>
         {aside && <div className="auth-visual-aside">{aside}</div>}
       </div>
       <div className="auth-form-side">{children}</div>
@@ -35,8 +36,10 @@ type AuthHelpProps = {
 
 export function AuthHelp({ title, children }: AuthHelpProps) {
   return (
-    <section className="auth-help" aria-label={title}>
-      <h2>{title}</h2>
+    <section className="auth-help">
+      <h2>
+        <T>{title}</T>
+      </h2>
       {children}
     </section>
   );

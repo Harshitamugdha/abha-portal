@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { LabelledNav } from "@/components/ui/labelled-nav";
 import { TopBar } from "@/components/ui/top-bar";
 import type { ConsentDTO } from "@/contracts/consent";
 import { getSession } from "@/server/auth/session";
 import { listConsents } from "@/server/consent/engine";
 import { PATIENT_LINKS } from "../patient-links";
 import { ConsentCard } from "./consent-card";
+import { T } from "@/i18n/t";
 
 const TABS = [
   { key: "waiting", label: "Waiting for you", empty: "No doctor is waiting for an answer." },
@@ -59,40 +61,40 @@ export default async function ConsentCenterPage(props: PageProps<"/patient/conse
       <main className="landing">
         <section className="band">
           <div className="container page-head">
-            <p className="step-label">Your account</p>
-            <h1 className="auth-title">Consents</h1>
+            <p className="step-label"><T>Your account</T></p>
+            <h1 className="auth-title"><T>Consents</T></h1>
           </div>
         </section>
 
         <div className="container dashboard">
           <div className="auth-layout">
             <div>
-              <nav className="tab-links" aria-label="Consent lists">
+              <LabelledNav label="Consent lists" className="tab-links">
                 {TABS.map((tab) => (
                   <Link
                     key={tab.key}
                     href={"/patient/consents?tab=" + tab.key}
                     aria-current={tab.key === currentTab ? "page" : undefined}
                   >
-                    {tab.label} ({groups[tab.key].length})
+                    <T>{tab.label}</T> ({groups[tab.key].length})
                   </Link>
                 ))}
-              </nav>
+              </LabelledNav>
               <div className="tab-panel">
-                {shown.length === 0 && <p className="empty">{emptyText}</p>}
+                {shown.length === 0 && <p className="empty"><T>{emptyText}</T></p>}
                 {shown.map((consent) => (
                   <ConsentCard key={consent.id} consent={consent} />
                 ))}
               </div>
             </div>
 
-            <aside className="help-panel" aria-label="About consent">
-              <h2>About consent</h2>
+            <aside className="help-panel" aria-labelledby="about-consent">
+              <h2 id="about-consent"><T>About consent</T></h2>
               <ul>
-                <li>A doctor sees your records only while a consent is active.</li>
-                <li>When you approve, you can untick record types you don&apos;t want to share.</li>
-                <li>Access ends on its own at the end date. You can revoke it earlier at any time.</li>
-                <li>Records a doctor wrote themselves stay visible to them.</li>
+                <li><T>A doctor sees your records only while a consent is active.</T></li>
+                <li><T>When you approve, you can untick record types you don&apos;t want to share.</T></li>
+                <li><T>Access ends on its own at the end date. You can revoke it earlier at any time.</T></li>
+                <li><T>Records a doctor wrote themselves stay visible to them.</T></li>
               </ul>
             </aside>
           </div>

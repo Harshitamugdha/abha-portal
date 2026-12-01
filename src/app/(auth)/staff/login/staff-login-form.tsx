@@ -3,11 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { T } from "@/i18n/t";
+import { useT } from "@/i18n/language-provider";
 
 const NETWORK_ERROR = "Could not reach the server. Check your connection and try again.";
 
 export function StaffLoginForm() {
   const router = useRouter();
+  const t = useT();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -42,7 +45,7 @@ export function StaffLoginForm() {
   return (
     <form className="form-card" onSubmit={handleSubmit}>
       <label className="label">
-        Work email
+        {t("Work email")}
         <input
           className="input input-wide"
           type="email"
@@ -53,7 +56,7 @@ export function StaffLoginForm() {
         />
       </label>
       <label className="label">
-        Password
+        {t("Password")}
         <input
           className="input input-wide"
           type="password"
@@ -66,27 +69,27 @@ export function StaffLoginForm() {
 
       {error && (
         <p className="error" role="alert">
-          {error}
+          {t(error)}
         </p>
       )}
 
       <div className="form-actions">
         <button className="btn btn-accent btn-large" type="submit" disabled={busy}>
-          {busy ? "Logging in…" : "Log in"}
+          {busy ? t("Logging in…") : t("Log in")}
         </button>
       </div>
 
       <p className="form-footer">
-        New here?{" "}
+        <T>New here?</T>{" "}
         <Link className="accent-link" href="/staff/register">
-          Register as staff
+          <T>Register as staff</T>
         </Link>
         <span className="link-divider" aria-hidden="true">
           |
         </span>
-        Patient?{" "}
+        <T>Patient?</T>{" "}
         <Link className="accent-link" href="/login">
-          Log in with ABHA
+          <T>Log in with ABHA</T>
         </Link>
       </p>
     </form>

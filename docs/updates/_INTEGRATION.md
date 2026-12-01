@@ -22,6 +22,25 @@ in one file, not scattered across three personal logs and a chat.
 
 ---
 
+## [2026-12-01 15:00] Merge of origin/vivek (landing, institutions, Hindi) + fixes (Harshita -> Vivek)
+
+**Received / changed:** Vivek's 3 commits. Text conflicts: none. Semantic fixes made in the merge:
+- `noindex` kept (the new pages set `index: true`).
+- Wording made neutral: "ABDM Verified", "India's digital health platform" and similar removed, because the
+  institutions are fictional and the portal is not an official service.
+- `listInstitutionChoices` / `getPublicInstitution` no longer swallow database errors and return a hardcoded
+  list (the upload and lab-order forms used it too). `next build` now needs a reachable database.
+- Hindi covers the whole public, login and patient pages. `messages/*.json`, `src/server/i18n.ts` and the
+  `setLanguage` action are replaced by `src/i18n/` + `src/server/language.ts`. The action also ran
+  `revalidatePath("/", "layout")` on every click, which emptied the ISR cache.
+
+**Gates:** `npm run check` PASS, production build PASS on a seeded throwaway database, `/institutions` still
+ISR. Browser: every public, login and patient page in Hindi; staff areas English.
+
+**Next:** Vivek to review; someone fluent to proofread `src/i18n/hindi.ts`.
+
+---
+
 ## [2026-11-26 22:30] Schema change — uploaded files stored in Postgres (Harshita → Vivek, Ravuri)
 
 **Received / changed:** **[schema]** new `StoredFile { key @id, data Bytes, createdAt }` (migration

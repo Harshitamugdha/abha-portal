@@ -1,7 +1,9 @@
+import { LanguageToggle } from "./language-toggle";
 import { NavLinks } from "./nav-links";
 
 const PUBLIC_LINKS = [
   { href: "/", label: "Home" },
+  { href: "/institutions", label: "Institutions" },
   { href: "/#how-it-works", label: "How consent works" },
   { href: "/#faq", label: "FAQs" },
 ];
@@ -15,8 +17,11 @@ export function PublicNav() {
   return (
     <div className="topbar">
       <div className="topbar-inner">
-        <NavLinks links={PUBLIC_LINKS} />
-        <NavLinks links={LOGIN_LINKS} label="Login" className="nav-links nav-right" />
+        <NavLinks links={PUBLIC_LINKS} label="Public pages" />
+        <div className="nav-right row">
+          <LanguageToggle />
+          <NavLinks links={LOGIN_LINKS} label="Login" />
+        </div>
       </div>
     </div>
   );

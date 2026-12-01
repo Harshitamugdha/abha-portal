@@ -4,12 +4,13 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import type { RecordDTO } from "@/contracts/records";
 import { canViewFile } from "./can-view-file";
+import { T } from "@/i18n/t";
 
 const DynamicFileViewer = dynamic(() => import("./file-viewer"), {
   ssr: false,
   loading: () => (
     <div className="p-3 my-2 bg-slate-100 rounded text-center text-xs text-slate-600 animate-pulse border border-slate-200">
-      Loading document viewer…
+      <T>Loading document viewer…</T>
     </div>
   ),
 });
@@ -35,7 +36,7 @@ export function FileViewerTrigger({
           onClick={() => setIsOpen((prev) => !prev)}
           className="btn btn-secondary btn-small text-xs py-1 px-3"
         >
-          {isOpen ? "Hide file" : buttonLabel}
+          <T>{isOpen ? "Hide file" : buttonLabel}</T>
         </button>
       </div>
 

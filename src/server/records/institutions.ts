@@ -9,21 +9,28 @@ export type InstitutionChoice = {
   city: string;
 };
 
-export async function listInstitutionChoices(): Promise<InstitutionChoice[]> {
-  const rows = await db.institution.findMany({
-    select: {
-      id: true,
-      name: true,
-      type: true,
-      city: true,
-    },
-    orderBy: { name: "asc" },
-  });
+export type PublicInstitutionDTO = InstitutionChoice;
 
-  return rows.map((r) => ({
-    id: r.id,
-    name: r.name,
-    type: r.type,
-    city: r.city,
-  }));
+const publicFields = { id: true, name: true, type: true, city: true };
+
+export function toPublicInstitutionDTO(institution: PublicInstitutionDTO): PublicInstitutionDTO {
+  return {
+    id: institution.id,
+    name: institution.name,
+    type: institution.type,
+    city: institution.city,
+  };
+}
+
+export async function listInstitutionChoices(): Promise<InstitutionChoice[]> {
+  const rows = await db.institution.findMany({ select: publicFields, orderBy: { name: "asc" } });
+  return rows.map(toPublicInstitutionDTO);
+}
+
+export async function getPublicInstitution(id: string): Promise<PublicInstitutionDTO | null> {
+  const row = await db.institution.findUnique({ where: { id: id }, select: publicFields });
+  if (!row) {
+    return null;
+  }
+  return toPublicInstitutionDTO(row);
 }

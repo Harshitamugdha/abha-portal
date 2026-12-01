@@ -7,6 +7,7 @@ import { getSession } from "@/server/auth/session";
 import { listConsents } from "@/server/consent/engine";
 import { listPatientRecords } from "@/server/records/list";
 import { PATIENT_LINKS } from "./patient-links";
+import { T } from "@/i18n/t";
 
 function splitByStatus(consents: ConsentDTO[]) {
   const waiting: ConsentDTO[] = [];
@@ -39,23 +40,25 @@ export default async function PatientHomePage() {
       <main className="landing">
         <section className="band">
           <div className="container page-head">
-            <p className="step-label">Your account</p>
-            <h1 className="auth-title">Welcome, {user.name}</h1>
+            <p className="step-label"><T>Your account</T></p>
+            <h1 className="auth-title"><T values={{ name: user.name }}>{"Welcome, {name}"}</T></h1>
           </div>
         </section>
 
         <div className="container dashboard">
           {waiting.length > 0 && (
             <section className="alert-panel" aria-labelledby="action-needed">
-              <h2 id="action-needed">Action needed</h2>
+              <h2 id="action-needed"><T>Action needed</T></h2>
               <ul>
                 {waiting.map((consent) => (
                   <li key={consent.id}>
                     <span>
-                      <strong>{consent.doctorName}</strong> ({consent.institutionName}) is asking to see your records.
+                      <T values={{ doctor: consent.doctorName, institution: consent.institutionName }}>
+                        {"{doctor} ({institution}) is asking to see your records."}
+                      </T>
                     </span>
                     <Link className="accent-link" href="/patient/consents">
-                      Review request
+                      <T>Review request</T>
                     </Link>
                   </li>
                 ))}
@@ -65,48 +68,48 @@ export default async function PatientHomePage() {
 
           <section aria-labelledby="at-a-glance">
             <h2 id="at-a-glance" className="section-title">
-              At a glance
+              <T>At a glance</T>
             </h2>
             <div className="stats">
               <Link href="/patient/records" className="stat">
                 <span className="stat-number">{records.total}</span>
-                <span className="stat-label">Health records on file</span>
+                <span className="stat-label"><T>Health records on file</T></span>
               </Link>
               <Link href="/patient/consents" className="stat">
                 <span className="stat-number">{waiting.length}</span>
-                <span className="stat-label">Requests waiting for you</span>
+                <span className="stat-label"><T>Requests waiting for you</T></span>
               </Link>
               <Link href="/patient/consents" className="stat">
                 <span className="stat-number">{activeCount}</span>
-                <span className="stat-label">Doctors who can see your records now</span>
+                <span className="stat-label"><T>Doctors who can see your records now</T></span>
               </Link>
               <Link href="/patient/access-log" className="stat">
                 <span className="stat-number">{accessLog.total}</span>
-                <span className="stat-label">Times your records were checked</span>
+                <span className="stat-label"><T>Times your records were checked</T></span>
               </Link>
             </div>
           </section>
 
           <section aria-labelledby="services">
             <h2 id="services" className="section-title">
-              What you can do
+              <T>What you can do</T>
             </h2>
             <div className="tiles">
               <Link href="/patient/records" className="tile">
-                <span className="tile-title">Health records</span>
-                <span className="muted">View your medical timeline from all hospitals, clinics, and labs.</span>
+                <span className="tile-title"><T>Health records</T></span>
+                <span className="muted"><T>View your medical timeline from all hospitals, clinics, and labs.</T></span>
               </Link>
               <Link href="/patient/upload" className="tile">
-                <span className="tile-title">Upload document</span>
-                <span className="muted">Add your own past health records, discharge summaries, or prescriptions.</span>
+                <span className="tile-title"><T>Upload document</T></span>
+                <span className="muted"><T>Add your own past health records, discharge summaries, or prescriptions.</T></span>
               </Link>
               <Link href="/patient/consents" className="tile">
-                <span className="tile-title">Consents</span>
-                <span className="muted">Approve, deny or revoke doctors&apos; access to your records.</span>
+                <span className="tile-title"><T>Consents</T></span>
+                <span className="muted"><T>Approve, deny or revoke doctors&apos; access to your records.</T></span>
               </Link>
               <Link href="/patient/access-log" className="tile">
-                <span className="tile-title">Who viewed my records</span>
-                <span className="muted">Every look at your records, including refused ones.</span>
+                <span className="tile-title"><T>Who viewed my records</T></span>
+                <span className="muted"><T>Every look at your records, including refused ones.</T></span>
               </Link>
             </div>
           </section>

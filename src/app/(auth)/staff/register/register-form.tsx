@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { registerStaff } from "./actions";
+import { T } from "@/i18n/t";
+import { useT } from "@/i18n/language-provider";
 
 const NETWORK_ERROR = "Could not reach the server. Check your connection and try again.";
 
@@ -28,6 +30,7 @@ function institutionTypeFor(role: string) {
 }
 
 export function RegisterForm({ institutions }: { institutions: Institution[] }) {
+  const t = useT();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -84,13 +87,15 @@ export function RegisterForm({ institutions }: { institutions: Institution[] }) 
   if (done) {
     return (
       <div className="form-card success-card">
-        <h2>Registration received</h2>
+        <h2><T>Registration received</T></h2>
         <p>
-          Thank you, {name}. An administrator will check your details. You can log in once your account is verified.
+          {t("Thank you, {name}. An administrator will check your details. You can log in once your account is verified.", {
+            name: name,
+          })}
         </p>
         <div>
           <Link className="btn btn-accent" href="/staff/login">
-            Go to staff login
+            <T>Go to staff login</T>
           </Link>
         </div>
       </div>
@@ -100,7 +105,7 @@ export function RegisterForm({ institutions }: { institutions: Institution[] }) 
   return (
     <form className="form-card" onSubmit={handleSubmit}>
       <fieldset>
-        <legend className="form-section">1. Your role</legend>
+        <legend className="form-section"><T>1. Your role</T></legend>
         <div className="role-options">
           {ROLES.map((item) => (
             <label key={item.value} className="role-option">
@@ -112,8 +117,8 @@ export function RegisterForm({ institutions }: { institutions: Institution[] }) 
                 onChange={() => changeRole(item.value)}
               />
               <span>
-                <strong>{item.label}</strong>
-                <span className="field-hint">{item.detail}</span>
+                <strong>{t(item.label)}</strong>
+                <span className="field-hint">{t(item.detail)}</span>
               </span>
             </label>
           ))}
@@ -121,9 +126,9 @@ export function RegisterForm({ institutions }: { institutions: Institution[] }) 
       </fieldset>
 
       <fieldset className="form-fields">
-        <legend className="form-section">2. Your details</legend>
+        <legend className="form-section"><T>2. Your details</T></legend>
         <label className="label">
-          Full name
+          {t("Full name")}
           <input
             className="input input-wide"
             value={name}
@@ -133,7 +138,7 @@ export function RegisterForm({ institutions }: { institutions: Institution[] }) 
           />
         </label>
         <label className="label">
-          Work email
+          {t("Work email")}
           <input
             className="input input-wide"
             type="email"
@@ -144,8 +149,8 @@ export function RegisterForm({ institutions }: { institutions: Institution[] }) 
           />
         </label>
         <label className="label">
-          Password
-          <span className="field-hint">At least 8 characters</span>
+          {t("Password")}
+          <span className="field-hint"><T>At least 8 characters</T></span>
           <input
             className="input input-wide"
             type="password"
@@ -157,14 +162,14 @@ export function RegisterForm({ institutions }: { institutions: Institution[] }) 
           />
         </label>
         <label className="label">
-          Where you work
+          {t("Where you work")}
           <select
             className="input input-wide"
             value={institutionId}
             onChange={(event) => setInstitutionId(event.target.value)}
             required
           >
-            <option value="">Choose…</option>
+            <option value=""><T>Choose…</T></option>
             {choices.map((institution) => (
               <option key={institution.id} value={institution.id}>
                 {institution.name}
@@ -174,8 +179,8 @@ export function RegisterForm({ institutions }: { institutions: Institution[] }) 
         </label>
         {role === "DOCTOR" && (
           <label className="label">
-            HPR ID
-            <span className="field-hint">Your Healthcare Professional Registry ID</span>
+            {t("HPR ID")}
+            <span className="field-hint"><T>Your Healthcare Professional Registry ID</T></span>
             <input
               className="input input-wide"
               value={hprId}
@@ -188,20 +193,20 @@ export function RegisterForm({ institutions }: { institutions: Institution[] }) 
 
       {error && (
         <p className="error" role="alert">
-          {error}
+          {t(error)}
         </p>
       )}
 
       <div className="form-actions">
         <button className="btn btn-accent btn-large" type="submit" disabled={busy}>
-          {busy ? "Registering…" : "Register"}
+          {busy ? t("Registering…") : t("Register")}
         </button>
       </div>
 
       <p className="form-footer">
-        Already registered?{" "}
+        <T>Already registered?</T>{" "}
         <Link className="accent-link" href="/staff/login">
-          Staff login
+          <T>Staff login</T>
         </Link>
       </p>
     </form>

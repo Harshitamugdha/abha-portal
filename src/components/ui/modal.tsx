@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { useT } from "@/i18n/language-provider";
 
 export function isEscapeKey(event: { key: string }): boolean {
   return event.key === "Escape" || event.key === "Esc";
@@ -15,6 +16,7 @@ type ModalProps = {
 
 export function Modal({ children, title = "Record details", onClose }: ModalProps) {
   const router = useRouter();
+  const t = useT();
   const dialogRef = useRef<HTMLDivElement>(null);
 
   const handleClose = useCallback(() => {
@@ -64,7 +66,7 @@ export function Modal({ children, title = "Record details", onClose }: ModalProp
           <button
             type="button"
             onClick={handleClose}
-            aria-label="Close dialog"
+            aria-label={t("Close dialog")}
             className="text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500"
           >
             <span className="text-2xl leading-none font-bold select-none" aria-hidden="true">

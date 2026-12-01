@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { T } from "@/i18n/t";
 
 export function LogoutButton() {
   const router = useRouter();
@@ -13,7 +14,7 @@ export function LogoutButton() {
 
   return (
     <button type="button" className="btn btn-secondary" onClick={logout}>
-      Log out
+      <T>Log out</T>
     </button>
   );
 }

@@ -3,11 +3,13 @@ import { redirect } from "next/navigation";
 import { EmptyState } from "@/components/ui/empty-state";
 import { RECORD_TYPE_LABELS } from "@/components/ui/record-labels";
 import { RecordTimeline } from "@/components/ui/record-timeline";
+import { LabelledNav } from "@/components/ui/labelled-nav";
 import { TopBar } from "@/components/ui/top-bar";
 import { RecordType } from "@/contracts/shared";
 import { getSession } from "@/server/auth/session";
 import { listPatientInstitutions, listPatientRecords } from "@/server/records/list";
 import { PATIENT_LINKS } from "../patient-links";
+import { T } from "@/i18n/t";
 
 function toIsoDate(dateStr?: string, endOfDay = false): string | undefined {
   if (!dateStr) return undefined;
@@ -71,8 +73,8 @@ export default async function PatientRecordsPage(props: PageProps) {
       <main className="landing">
         <section className="band">
           <div className="container page-head">
-            <p className="step-label">Your medical timeline</p>
-            <h1 className="auth-title">Health records</h1>
+            <p className="step-label"><T>Your medical timeline</T></p>
+            <h1 className="auth-title"><T>Health records</T></h1>
           </div>
         </section>
 
@@ -81,21 +83,21 @@ export default async function PatientRecordsPage(props: PageProps) {
           <form method="GET" action="/patient/records" className="card mb-6">
             <div className="row" style={{ gap: "16px", alignItems: "flex-end" }}>
               <label className="label" style={{ minWidth: "180px" }}>
-                <span>Record type</span>
+                <span><T>Record type</T></span>
                 <select name="type" defaultValue={searchParams.type || ""} className="input">
-                  <option value="">All types</option>
+                  <option value=""><T>All types</T></option>
                   {RecordType.options.map((t) => (
                     <option key={t} value={t}>
-                      {RECORD_TYPE_LABELS[t]}
+                      <T>{RECORD_TYPE_LABELS[t]}</T>
                     </option>
                   ))}
                 </select>
               </label>
 
               <label className="label" style={{ minWidth: "180px" }}>
-                <span>Institution</span>
+                <span><T>Institution</T></span>
                 <select name="institutionId" defaultValue={searchParams.institutionId || ""} className="input">
-                  <option value="">All institutions</option>
+                  <option value=""><T>All institutions</T></option>
                   {institutions.map((inst) => (
                     <option key={inst.id} value={inst.id}>
                       {inst.name}
@@ -105,7 +107,7 @@ export default async function PatientRecordsPage(props: PageProps) {
               </label>
 
               <label className="label">
-                <span>From date</span>
+                <span><T>From date</T></span>
                 <input
                   type="date"
                   name="from"
@@ -115,7 +117,7 @@ export default async function PatientRecordsPage(props: PageProps) {
               </label>
 
               <label className="label">
-                <span>To date</span>
+                <span><T>To date</T></span>
                 <input
                   type="date"
                   name="to"
@@ -126,11 +128,11 @@ export default async function PatientRecordsPage(props: PageProps) {
 
               <div className="row" style={{ gap: "8px" }}>
                 <button type="submit" className="btn btn-accent">
-                  Filter
+                  <T>Filter</T>
                 </button>
                 {hasFilters && (
                   <Link href="/patient/records" className="btn btn-secondary">
-                    Clear
+                    <T>Clear</T>
                   </Link>
                 )}
               </div>
@@ -147,11 +149,11 @@ export default async function PatientRecordsPage(props: PageProps) {
               action={
                 hasFilters ? (
                   <Link href="/patient/records" className="accent-link">
-                    Clear filters
+                    <T>Clear filters</T>
                   </Link>
                 ) : (
                   <Link href="/patient/upload" className="btn btn-accent">
-                    Upload your first document
+                    <T>Upload your first document</T>
                   </Link>
                 )
               }
@@ -163,25 +165,27 @@ export default async function PatientRecordsPage(props: PageProps) {
               <RecordTimeline records={data.items} />
 
               <div className="table-footer mt-8">
-                <nav aria-label="Pages" className="row" style={{ justifyContent: "space-between" }}>
+                <LabelledNav label="Pages" className="row">
                   <div>
                     {data.page > 1 && (
                       <Link className="accent-link" href={pageUrl(data.page - 1)}>
-                        ← Newer
+                        <T>← Newer</T>
                       </Link>
                     )}
                   </div>
                   <span className="muted">
-                    Page {data.page} of {lastPage} ({data.total} {data.total === 1 ? "record" : "records"})
+                    <T values={{ page: data.page, last: lastPage, total: data.total }}>
+                      {"Page {page} of {last} (records: {total})"}
+                    </T>
                   </span>
                   <div>
                     {data.page < lastPage && (
                       <Link className="accent-link" href={pageUrl(data.page + 1)}>
-                        Older →
+                        <T>Older →</T>
                       </Link>
                     )}
                   </div>
-                </nav>
+                </LabelledNav>
               </div>
             </div>
           )}

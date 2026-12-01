@@ -1,5 +1,7 @@
 import { LogoutButton } from "./logout-button";
 import { NavLinks } from "./nav-links";
+import { T } from "@/i18n/t";
+import { LanguageToggle } from "./language-toggle";
 
 type TopBarProps = {
   name: string;
@@ -12,7 +14,10 @@ export function TopBar({ name, links }: TopBarProps) {
       <div className="topbar-inner">
         <NavLinks links={links} />
         <div className="topbar-user">
-          <span>Signed in as {name}</span>
+          <LanguageToggle />
+          <span>
+            <T values={{ name: name }}>{"Signed in as {name}"}</T>
+          </span>
           <LogoutButton />
         </div>
       </div>

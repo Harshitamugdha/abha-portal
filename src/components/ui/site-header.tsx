@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { HtmlLanguage, T } from "@/i18n/t";
 
 export function SiteHeader() {
   return (
     <>
+      <HtmlLanguage />
       <a className="skip-link" href="#content">
-        Skip to main content
+        <T>Skip to main content</T>
       </a>
       <header className="site-header">
         <div className="container">
@@ -15,9 +17,9 @@ export function SiteHeader() {
               <rect x="8" y="16" width="24" height="8" fill="#ffffff" />
             </svg>
             <span>
-              <span className="brand-name">ABHA Health Portal</span>
+              <span className="brand-name"><T>ABHA Health Portal</T></span>
               <br />
-              <span className="brand-tagline">Your health records, shared only with your consent</span>
+              <span className="brand-tagline"><T>Your health records, shared only with your consent</T></span>
             </span>
           </Link>
         </div>

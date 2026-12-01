@@ -2,6 +2,7 @@ import type { RecordDTO } from "@/contracts/records";
 import { EmptyState } from "./empty-state";
 import { groupRecordsByMonth } from "./group-by-month";
 import { RecordCard } from "./record-card";
+import { T } from "@/i18n/t";
 
 export function RecordTimeline({ records }: { records: RecordDTO[] }) {
   if (records.length === 0) {
@@ -15,7 +16,7 @@ export function RecordTimeline({ records }: { records: RecordDTO[] }) {
       {groups.map((group) => (
         <section key={group.key}>
           <h2 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3">
-            {group.label}
+            <T>{group.label.split(" ")[0]}</T> {group.label.split(" ")[1]}
           </h2>
           <div className="space-y-3">
             {group.records.map((record) => (

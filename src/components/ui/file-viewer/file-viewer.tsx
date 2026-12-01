@@ -1,5 +1,7 @@
 "use client";
 
+import { T } from "@/i18n/t";
+
 type FileViewerProps = {
   fileId: string;
   title?: string;
@@ -32,7 +34,7 @@ export default function FileViewer({
             rel="noopener noreferrer"
             className="text-xs text-blue-700 hover:underline ml-1"
           >
-            Open in new tab ↗
+            <T>Open in new tab ↗</T>
           </a>
         </div>
         {onClose && (
@@ -40,9 +42,8 @@ export default function FileViewer({
             type="button"
             onClick={onClose}
             className="btn btn-secondary btn-small text-xs py-0.5 px-2"
-            aria-label="Close file viewer"
           >
-            ✕ Close
+            <T>✕ Close</T>
           </button>
         )}
       </div>

@@ -2,6 +2,7 @@ import { AuthHelp, AuthShell } from "@/components/ui/auth-art";
 import { PublicNav } from "@/components/ui/public-nav";
 import { listInstitutionsForRegistration } from "@/server/auth/register";
 import { RegisterForm } from "./register-form";
+import { T } from "@/i18n/t";
 
 export const dynamic = "force-dynamic";
 
@@ -19,16 +20,16 @@ export default async function StaffRegisterPage() {
             aside={
               <AuthHelp title="What happens next">
                 <ol className="help-steps">
-                  <li>You register here with your work details.</li>
-                  <li>An administrator checks your role and, for doctors, your HPR ID.</li>
-                  <li>Once verified, you log in with your email and password.</li>
+                  <li><T>You register here with your work details.</T></li>
+                  <li><T>An administrator checks your role and, for doctors, your HPR ID.</T></li>
+                  <li><T>Once verified, you log in with your email and password.</T></li>
                 </ol>
-                <p className="muted">Patients don&apos;t register here. They log in with their ABHA number.</p>
+                <p className="muted"><T>Patients don&apos;t register here. They log in with their ABHA number.</T></p>
               </AuthHelp>
             }
           >
-            <p className="step-label">Doctors, labs and pharmacies</p>
-            <h1 className="auth-title">Register as staff</h1>
+            <p className="step-label"><T>Doctors, labs and pharmacies</T></p>
+            <h1 className="auth-title"><T>Register as staff</T></h1>
             <RegisterForm institutions={institutions} />
           </AuthShell>
         </div>

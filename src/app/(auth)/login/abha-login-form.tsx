@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { T } from "@/i18n/t";
+import { useT } from "@/i18n/language-provider";
 
 const NETWORK_ERROR = "Could not reach the server. Check your connection and try again.";
 
@@ -25,6 +27,7 @@ type Method = "number" | "address";
 
 export function AbhaLoginForm() {
   const router = useRouter();
+  const t = useT();
   const [method, setMethod] = useState<Method>("number");
   const [abha, setAbha] = useState("");
   const [error, setError] = useState("");
@@ -73,14 +76,14 @@ export function AbhaLoginForm() {
 
   return (
     <div>
-      <div className="tabs" role="group" aria-label="Log in with">
+      <div className="tabs" role="group" aria-label={t("Log in with")}>
         <button
           type="button"
           className="tab"
           aria-pressed={method === "number"}
           onClick={() => chooseMethod("number")}
         >
-          {METHODS.number.tab}
+          {t(METHODS.number.tab)}
         </button>
         <button
           type="button"
@@ -88,14 +91,14 @@ export function AbhaLoginForm() {
           aria-pressed={method === "address"}
           onClick={() => chooseMethod("address")}
         >
-          {METHODS.address.tab}
+          {t(METHODS.address.tab)}
         </button>
       </div>
 
       <form className="form-card" onSubmit={handleSubmit}>
         <label className="label">
-          {current.label}
-          <span className="field-hint">{current.hint}</span>
+          {t(current.label)}
+          <span className="field-hint">{t(current.hint)}</span>
           <input
             className="input input-wide"
             value={abha}
@@ -108,20 +111,20 @@ export function AbhaLoginForm() {
 
         {error && (
           <p className="error" role="alert">
-            {error}
+            {t(error)}
           </p>
         )}
 
         <div className="form-actions">
           <button className="btn btn-accent btn-large" type="submit" disabled={sending}>
-            {sending ? "Sending OTP…" : "Send OTP"}
+            {sending ? t("Sending OTP…") : t("Send OTP")}
           </button>
         </div>
 
         <p className="form-footer">
-          Doctor, lab, pharmacy or admin?{" "}
+          <T>Doctor, lab, pharmacy or admin?</T>{" "}
           <Link className="accent-link" href="/staff/login">
-            Staff login
+            <T>Staff login</T>
           </Link>
         </p>
       </form>

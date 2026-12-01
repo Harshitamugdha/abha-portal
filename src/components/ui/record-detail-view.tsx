@@ -1,8 +1,8 @@
 import { Badge } from "@/components/ui/badge";
 import { RECORD_TYPE_LABELS } from "@/components/ui/record-labels";
 import { FileViewerTrigger } from "@/components/ui/file-viewer";
-import { formatIST } from "@/contracts/format";
 import type { RecordDTO } from "@/contracts/records";
+import { T, When } from "@/i18n/t";
 
 export function RecordDetailView({ record }: { record: RecordDTO }) {
   const isPrescription = record.type === "PRESCRIPTION" && record.prescription;
@@ -11,42 +11,42 @@ export function RecordDetailView({ record }: { record: RecordDTO }) {
     <div className="space-y-6">
       <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
         <div className="row" style={{ gap: "8px" }}>
-          <Badge>{RECORD_TYPE_LABELS[record.type]}</Badge>
+          <Badge><T>{RECORD_TYPE_LABELS[record.type]}</T></Badge>
           <span className="text-xs font-medium px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200">
             {record.institutionName}
           </span>
         </div>
         <span className="text-sm text-gray-500">
-          Occurred: {formatIST(record.occurredAt)}
+          <T>Occurred</T>: <When value={record.occurredAt} />
         </span>
       </div>
 
       {record.authorName && (
         <div>
-          <p className="text-sm text-gray-500">Author</p>
+          <p className="text-sm text-gray-500"><T>Author</T></p>
           <p className="text-base font-medium text-gray-900">{record.authorName}</p>
         </div>
       )}
 
       {record.summary && (
         <div>
-          <p className="text-sm text-gray-500 mb-1">Clinical Summary</p>
+          <p className="text-sm text-gray-500 mb-1"><T>Clinical Summary</T></p>
           <p className="text-base text-gray-800 whitespace-pre-wrap">{record.summary}</p>
         </div>
       )}
 
       {isPrescription && record.prescription && (
         <div className="border-t border-gray-100 pt-4">
-          <h3 className="font-semibold text-base mb-3">Prescription Items</h3>
+          <h3 className="font-semibold text-base mb-3"><T>Prescription Items</T></h3>
           <div className="table-wrap">
             <table className="table">
               <thead>
                 <tr>
-                  <th>Medication</th>
-                  <th>Dosage</th>
-                  <th>Frequency</th>
-                  <th>Duration</th>
-                  <th>Instructions</th>
+                  <th><T>Medication</T></th>
+                  <th><T>Dosage</T></th>
+                  <th><T>Frequency</T></th>
+                  <th><T>Duration</T></th>
+                  <th><T>Instructions</T></th>
                 </tr>
               </thead>
               <tbody>
@@ -55,8 +55,10 @@ export function RecordDetailView({ record }: { record: RecordDTO }) {
                     <td className="font-medium">{item.drug}</td>
                     <td>{item.dose}</td>
                     <td>{item.frequency}</td>
-                    <td>{item.durationDays} days</td>
-                    <td>{item.notes || "—"}</td>
+                    <td>
+                      <T values={{ days: item.durationDays }}>{"{days} days"}</T>
+                    </td>
+                    <td>{item.notes || <T>None</T>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -65,25 +67,25 @@ export function RecordDetailView({ record }: { record: RecordDTO }) {
 
           <div className="row mt-4" style={{ gap: "20px", flexWrap: "wrap", alignItems: "center" }}>
             <div className="p-3 bg-gray-50 rounded border border-gray-200">
-              <span className="text-xs text-gray-500 block">Pharmacy Share Code</span>
+              <span className="text-xs text-gray-500 block"><T>Pharmacy Share Code</T></span>
               <span className="font-mono text-lg font-bold text-teal-900">
                 {record.prescription.shareCode}
               </span>
             </div>
             <div>
-              <span className="text-xs text-gray-500 block">Valid Until</span>
+              <span className="text-xs text-gray-500 block"><T>Valid Until</T></span>
               <span className="text-sm text-gray-700">
-                {formatIST(record.prescription.expiresAt)}
+                <When value={record.prescription.expiresAt} />
               </span>
             </div>
             <div>
-              <span className="text-xs text-gray-500 block">Dispense Status</span>
+              <span className="text-xs text-gray-500 block"><T>Dispense Status</T></span>
               {record.prescription.dispensedAt ? (
                 <span className="badge badge-green">
-                  Dispensed on {formatIST(record.prescription.dispensedAt)}
+                  <T>Dispensed on</T> <When value={record.prescription.dispensedAt} />
                 </span>
               ) : (
-                <span className="badge badge-amber">Undispensed</span>
+                <span className="badge badge-amber"><T>Undispensed</T></span>
               )}
             </div>
           </div>
@@ -92,15 +94,15 @@ export function RecordDetailView({ record }: { record: RecordDTO }) {
 
       {record.fileId && (
         <div className="border-t border-gray-100 pt-4">
-          <p className="text-sm text-gray-500 mb-2">Attached Document</p>
+          <p className="text-sm text-gray-500 mb-2"><T>Attached Document</T></p>
           <div
             className="p-4 bg-slate-50 border border-slate-200 rounded row mb-3"
             style={{ justifyContent: "space-between", alignItems: "center" }}
           >
             <div className="row" style={{ gap: "8px", alignItems: "center" }}>
               <div>
-                <p className="text-sm font-medium text-slate-800">Attached medical file</p>
-                <p className="text-xs text-slate-500">Authorized access only (opens inline or in new tab)</p>
+                <p className="text-sm font-medium text-slate-800"><T>Attached medical file</T></p>
+                <p className="text-xs text-slate-500"><T>Authorized access only (opens inline or in new tab)</T></p>
               </div>
             </div>
             <div className="row" style={{ gap: "8px" }}>
@@ -110,7 +112,7 @@ export function RecordDetailView({ record }: { record: RecordDTO }) {
                 rel="noopener noreferrer"
                 className="btn btn-outline"
               >
-                Open file ↗
+                <T>Open file ↗</T>
               </a>
             </div>
           </div>
@@ -119,8 +121,12 @@ export function RecordDetailView({ record }: { record: RecordDTO }) {
       )}
 
       <div className="border-t border-gray-100 pt-4 text-xs text-gray-400 row" style={{ justifyContent: "space-between" }}>
-        <span>Record ID: {record.id}</span>
-        <span>Created: {formatIST(record.createdAt)}</span>
+        <span>
+          <T>Record ID</T>: {record.id}
+        </span>
+        <span>
+          <T>Created</T>: <When value={record.createdAt} />
+        </span>
       </div>
     </div>
   );

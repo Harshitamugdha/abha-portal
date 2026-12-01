@@ -4,8 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { approveConsent, denyConsent, revokeConsent } from "@/app/actions/consent";
 import type { ConsentDTO } from "@/contracts/consent";
-import { formatIST } from "@/contracts/format";
 import type { ActionResult, RecordType } from "@/contracts/shared";
+import { T, When } from "@/i18n/t";
+import { useT } from "@/i18n/language-provider";
 
 const NETWORK_ERROR = "Could not reach the server. Check your connection and try again.";
 
@@ -24,18 +25,11 @@ const STATUS_BADGES = {
   EXPIRED: { text: "Ended", className: "badge badge-grey" },
 };
 
-function scopeList(scopes: RecordType[]) {
-  const labels: string[] = [];
-  for (const scope of scopes) {
-    labels.push(SCOPE_LABELS[scope]);
-  }
-  return labels.join(", ");
-}
-
 type Mode = "view" | "approve" | "revoke";
 
 export function ConsentCard({ consent }: { consent: ConsentDTO }) {
   const router = useRouter();
+  const t = useT();
   const [mode, setMode] = useState<Mode>("view");
   const [ticked, setTicked] = useState<RecordType[]>(consent.scopes);
   const [error, setError] = useState("");
@@ -80,6 +74,12 @@ export function ConsentCard({ consent }: { consent: ConsentDTO }) {
     send(() => revokeConsent({ consentId: consent.id }), "past");
   }
 
+  const scopeLabels: string[] = [];
+  for (const scope of consent.scopes) {
+    scopeLabels.push(t(SCOPE_LABELS[scope]));
+  }
+  const scopeText = scopeLabels.join(", ");
+
   const waiting = consent.displayStatus === "REQUESTED";
   const active = consent.displayStatus === "GRANTED";
   const badge = STATUS_BADGES[consent.displayStatus];
@@ -91,22 +91,22 @@ export function ConsentCard({ consent }: { consent: ConsentDTO }) {
           <p className="card-title">{consent.doctorName}</p>
           <p className="muted">{consent.institutionName}</p>
         </div>
-        <span className={badge.className}>{badge.text}</span>
+        <span className={badge.className}>{t(badge.text)}</span>
       </div>
 
       <dl className="summary">
-        <dt>Records</dt>
-        <dd>{scopeList(consent.scopes)}</dd>
-        <dt>Purpose</dt>
+        <dt><T>Records</T></dt>
+        <dd>{scopeText}</dd>
+        <dt><T>Purpose</T></dt>
         <dd>{consent.purpose}</dd>
-        <dt>Duration</dt>
-        <dd>{consent.durationDays} days</dd>
-        <dt>Asked on</dt>
-        <dd>{formatIST(consent.requestedAt)}</dd>
+        <dt><T>Duration</T></dt>
+        <dd>{t("{days} days", { days: consent.durationDays })}</dd>
+        <dt><T>Asked on</T></dt>
+        <dd><When value={consent.requestedAt} /></dd>
         {active && consent.validTo && (
           <>
-            <dt>Access until</dt>
-            <dd>{formatIST(consent.validTo)}</dd>
+            <dt><T>Access until</T></dt>
+            <dd><When value={consent.validTo} /></dd>
           </>
         )}
       </dl>
@@ -114,10 +114,10 @@ export function ConsentCard({ consent }: { consent: ConsentDTO }) {
       {waiting && mode === "view" && (
         <div className="row">
           <button className="btn" disabled={busy} onClick={() => setMode("approve")}>
-            Review and approve
+            <T>Review and approve</T>
           </button>
           <button className="btn btn-secondary" disabled={busy} onClick={deny}>
-            Deny
+            <T>Deny</T>
           </button>
         </div>
       )}
@@ -125,21 +125,21 @@ export function ConsentCard({ consent }: { consent: ConsentDTO }) {
       {waiting && mode === "approve" && (
         <div className="approve-panel">
           <fieldset>
-            <legend>Choose what {consent.doctorName} can see</legend>
-            <p className="muted">Untick anything you don&apos;t want to share.</p>
+            <legend>{t("Choose what {doctor} can see", { doctor: consent.doctorName })}</legend>
+            <p className="muted"><T>Untick anything you don&apos;t want to share.</T></p>
             {consent.scopes.map((scope) => (
               <label key={scope} className="check-row">
                 <input type="checkbox" checked={ticked.includes(scope)} onChange={() => toggle(scope)} />
-                {SCOPE_LABELS[scope]}
+                {t(SCOPE_LABELS[scope])}
               </label>
             ))}
           </fieldset>
           <div className="row">
             <button className="btn" disabled={busy || ticked.length === 0} onClick={approve}>
-              Approve for {consent.durationDays} days
+              {t("Approve for {days} days", { days: consent.durationDays })}
             </button>
             <button className="btn btn-secondary" disabled={busy} onClick={() => setMode("view")}>
-              Cancel
+              <T>Cancel</T>
             </button>
           </div>
         </div>
@@ -147,25 +147,26 @@ export function ConsentCard({ consent }: { consent: ConsentDTO }) {
 
       {active && mode === "view" && (
         <button className="btn btn-danger" disabled={busy} onClick={() => setMode("revoke")}>
-          Revoke access
+          <T>Revoke access</T>
         </button>
       )}
 
       {active && mode === "revoke" && (
         <div className="confirm-panel">
           <p>
-            <strong>Revoke {consent.doctorName}&apos;s access?</strong>
+            <strong>{t("Revoke access for {doctor}?", { doctor: consent.doctorName })}</strong>
           </p>
           <p>
-            They will immediately stop seeing your {scopeList(consent.scopes).toLowerCase()}. Records they wrote
-            themselves stay visible to them.
+            {t("They will immediately stop seeing: {records}. Records they wrote themselves stay visible to them.", {
+              records: scopeText,
+            })}
           </p>
           <div className="row tile-status">
             <button className="btn btn-danger" disabled={busy} onClick={revoke}>
-              Yes, revoke access
+              <T>Yes, revoke access</T>
             </button>
             <button className="btn btn-secondary" disabled={busy} onClick={() => setMode("view")}>
-              Keep access
+              <T>Keep access</T>
             </button>
           </div>
         </div>
@@ -173,7 +174,7 @@ export function ConsentCard({ consent }: { consent: ConsentDTO }) {
 
       {error && (
         <p className="error tile-status" role="alert">
-          {error}
+          {t(error)}
         </p>
       )}
     </div>

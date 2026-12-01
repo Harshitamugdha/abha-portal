@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { RecordDTO } from "@/contracts/records";
-import { formatIST } from "@/contracts/format";
 import { Badge } from "./badge";
 import { RECORD_TYPE_LABELS } from "./record-labels";
 import { FileViewerTrigger } from "./file-viewer";
+import { T, When } from "@/i18n/t";
 
 export function RecordCard({
   record,
@@ -20,14 +20,14 @@ export function RecordCard({
     <article className="card">
       <div className="row" style={{ justifyContent: "space-between", marginBottom: "8px" }}>
         <span className="row" style={{ gap: "8px" }}>
-          <Badge>{RECORD_TYPE_LABELS[record.type]}</Badge>
+          <Badge><T>{RECORD_TYPE_LABELS[record.type]}</T></Badge>
           {showInstitution && (
             <span className="text-xs font-medium px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200">
               {record.institutionName}
             </span>
           )}
         </span>
-        <span className="text-xs text-gray-500">{formatIST(record.occurredAt)}</span>
+        <span className="text-xs text-gray-500"><When value={record.occurredAt} /></span>
       </div>
 
       <h3 className="font-semibold text-base mb-1">
@@ -42,7 +42,7 @@ export function RecordCard({
 
       {record.authorName && (
         <p className="text-xs text-gray-600 mb-2">
-          By <span className="font-medium">{record.authorName}</span>
+          <T>By</T> <span className="font-medium">{record.authorName}</span>
         </p>
       )}
 
@@ -51,17 +51,17 @@ export function RecordCard({
       {isPrescription && record.prescription && (
         <div className="mt-2 pt-2 border-t border-gray-100 text-xs text-gray-600">
           <p className="font-medium text-gray-700 mb-1">
-            Prescription ({record.prescription.items.length} {record.prescription.items.length === 1 ? "item" : "items"}):
+            <T values={{ count: record.prescription.items.length }}>{"Prescription (medicines: {count})"}</T>
           </p>
           <ul className="list-disc list-inside space-y-0.5 mb-2">
             {record.prescription.items.map((item, idx) => (
               <li key={idx}>
-                {item.drug} - {item.dose} ({item.frequency}, {item.durationDays} days)
+                {item.drug} - {item.dose} ({item.frequency}, <T values={{ days: item.durationDays }}>{"{days} days"}</T>)
               </li>
             ))}
           </ul>
           <p className="font-mono text-xs bg-gray-50 p-1 rounded inline-block">
-            Share code: <span className="font-semibold text-teal-900">{record.prescription.shareCode}</span>
+            <T>Share code</T>: <span className="font-semibold text-teal-900">{record.prescription.shareCode}</span>
           </p>
         </div>
       )}
