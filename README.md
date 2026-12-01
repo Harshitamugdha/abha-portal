@@ -62,5 +62,6 @@ Start at [`docs/README.md`](docs/README.md). The master plan is
 | | Area |
 |---|---|
 | Harshita | Identity, access control, consent, audit |
-| Vivek | Health records, patient portal, doctor portal, lab |
+| Vivek | Health records, patient portal, lab |
 | Ravuri | Pharmacy, admin, deployment, CI |
+| Madhav | Doctor portal
