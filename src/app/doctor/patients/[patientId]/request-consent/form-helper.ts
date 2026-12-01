@@ -9,8 +9,9 @@ export type ConsentFormValues = {
 };
 
 /**
- * Pure helper constructing a ConsentRequest payload from raw form values.
- * Trims purpose, parses durationDays as integer, and preserves optional institutionId only if non-empty.
+ * Builds a consent-request payload from form values without changing the
+ * input object. Trims the purpose and any non-empty institution ID, parses
+ * a string duration as an integer, and omits the institution ID when blank.
  */
 export function buildConsentRequest(values: ConsentFormValues): Record<string, unknown> {
   const payload: Record<string, unknown> = {
