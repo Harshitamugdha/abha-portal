@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Icon } from "@/components/ui/icon";
 import { PageHead } from "@/components/ui/page-head";
 import { TopBar } from "@/components/ui/top-bar";
 import { listInstitutions, listStaff, queryAudit } from "@/server/admin/admin";
@@ -68,14 +69,17 @@ export default async function AdminHomePage() {
             </h2>
             <div className="tiles">
               <Link href="/admin/staff" className="tile">
+                <Icon name="staff" />
                 <span className="tile-title">Staff verification</span>
                 <span className="muted">Check and verify doctors, pharmacy and lab staff who registered.</span>
               </Link>
               <Link href="/admin/audit" className="tile">
+                <Icon name="eye" />
                 <span className="tile-title">Audit log</span>
                 <span className="muted">Every access decision, allowed or refused, with filters.</span>
               </Link>
               <Link href="/admin/institutions" className="tile">
+                <Icon name="hospital" />
                 <span className="tile-title">Institutions</span>
                 <span className="muted">Add hospitals, pharmacies and labs to the network.</span>
               </Link>

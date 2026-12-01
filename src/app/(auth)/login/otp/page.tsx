@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AuthHelp, AuthShell } from "@/components/ui/auth-art";
 import { PublicNav } from "@/components/ui/public-nav";
 import { OtpForm } from "./otp-form";
+import { readNextPage } from "../next-page";
 import { T } from "@/i18n/t";
 
 function text(value: string | string[] | undefined) {
@@ -21,7 +22,6 @@ export default async function OtpPage(props: PageProps<"/login/otp">) {
       <main className="auth-page band">
         <div className="container">
           <AuthShell art="patient" caption="Your health records in one place. Doctors see them only when you say yes.">
-            <p className="step-label"><T>Step 2 of 2</T></p>
             <h1 className="auth-title"><T>Enter the OTP</T></h1>
 
             {!txnId && (
@@ -40,6 +40,7 @@ export default async function OtpPage(props: PageProps<"/login/otp">) {
                   maskedMobile={text(searchParams.mobile)}
                   abha={text(searchParams.abha)}
                   firstDevOtp={text(searchParams.dev)}
+                  next={readNextPage(searchParams.next)}
                 />
                 <AuthHelp title="Didn't get the OTP?">
                   <ul>

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useToast } from "@/components/ui/toast";
+import { Icon } from "@/components/ui/icon";
 import { createLabOrder } from "@/app/actions/clinical";
 import { LabOrderCreate } from "@/contracts/clinical";
 import type { LabOrderDTO } from "@/contracts/lab";
@@ -44,6 +46,7 @@ export function LabOrderForm({
     labs.length === 1 ? labs[0].id : "",
   );
   const [tests, setTests] = useState<TestRow[]>([createInitialTestRow("HbA1c")]);
+  const showToast = useToast();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
@@ -109,7 +112,7 @@ export function LabOrderForm({
       if (!res.ok) {
         if (res.error.code === "CONSENT_REQUIRED") {
           setFormError(
-            "Consent required: You do not have active consent to place lab orders for this patient.",
+            "Consent required. You do not have active consent to place lab orders for this patient.",
           );
         } else if (res.error.code === "VALIDATION_FAILED") {
           setFormError(res.error.message || "Validation failed on the submitted lab order.");
@@ -119,6 +122,7 @@ export function LabOrderForm({
         return;
       }
 
+      showToast("Lab order placed.");
       setResult(res.data);
     } catch {
       setFormError("An unexpected network error occurred.");
@@ -129,55 +133,38 @@ export function LabOrderForm({
 
   if (result) {
     return (
-      <div className="card text-center p-8 bg-emerald-50 border-2 border-emerald-400 rounded-lg">
-        <span className="badge badge-success mb-3 font-semibold">Lab Order Placed</span>
-        <h2 className="text-2xl font-bold text-emerald-950 mb-2">Diagnostic Order Created</h2>
-        <p className="text-sm text-emerald-900 mb-6">
-          The diagnostic request for <strong>{patientName}</strong> has been transmitted to{" "}
-          <strong>{result.labInstitutionName}</strong>.
+      <div className="form-card success-card form-narrow" role="status">
+        <h2>Lab order placed</h2>
+        <p>
+          The order for {patientName} was sent to {result.labInstitutionName}.
         </p>
-
-        <div className="p-6 bg-white border border-emerald-300 rounded text-left max-w-md mx-auto space-y-3 mb-6 text-slate-800 shadow-sm">
-          <p>
-            <strong className="text-gray-600">Order ID:</strong>{" "}
-            <span className="font-mono text-sm">{result.id}</span>
-          </p>
-          <p>
-            <strong className="text-gray-600">Laboratory:</strong> {result.labInstitutionName}
-          </p>
-          <p>
-            <strong className="text-gray-600">Tests ordered:</strong>
-          </p>
-          <ul className="list-disc pl-5 text-sm space-y-1">
-            {result.tests.map((t, idx) => (
-              <li key={idx} className="font-medium text-slate-900">
-                {t}
-              </li>
-            ))}
-          </ul>
-          <p>
-            <strong className="text-gray-600">Status:</strong>{" "}
-            <span className="badge badge-amber font-semibold">{result.status}</span>
-          </p>
-        </div>
-
-        <div className="mt-6 flex justify-center gap-4">
-          <Link
-            href={`/doctor/patients/${encodeURIComponent(patientId)}`}
-            className="btn btn-primary btn-large inline-block"
-          >
-            ← Return to patient viewer
-          </Link>
+        <dl className="summary">
+          <dt>Order ID</dt>
+          <dd>
+            <code>{result.id}</code>
+          </dd>
+          <dt>Tests</dt>
+          <dd>{result.tests.join(", ")}</dd>
+          <dt>Status</dt>
+          <dd>
+            <span className="badge badge-amber">Waiting for result</span>
+          </dd>
+        </dl>
+        <div className="form-actions">
           <button
             type="button"
             onClick={() => {
               setResult(null);
               setTests([createInitialTestRow()]);
             }}
-            className="btn btn-secondary btn-large"
+            className="btn btn-secondary"
           >
             Order another test
           </button>
+          <Link href={`/doctor/patients/${encodeURIComponent(patientId)}`} className="btn btn-accent">
+            <Icon name="back" size={20} />
+            Back to patient records
+          </Link>
         </div>
       </div>
     );
@@ -187,28 +174,28 @@ export function LabOrderForm({
     <div>
       {formError && (
         <div className="alert-panel mb-6" role="alert">
-          <p className="error font-medium mb-1">Lab Order Error</p>
-          <p className="text-sm text-gray-700">{formError}</p>
+          <p className="error font-medium mb-1">Could not place the order</p>
+          <p className="text-sm">{formError}</p>
           {formError.includes("Consent required") && (
             <div className="mt-3">
               <Link
                 href={`/doctor/patients/${encodeURIComponent(patientId)}/request-consent`}
-                className="text-xs text-amber-900 underline font-semibold"
+                className="accent-link"
               >
-                → Go to Request Consent form
+                Request consent
               </Link>
             </div>
           )}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="form-card space-y-6">
+      <form onSubmit={handleSubmit} className="form-card form-narrow">
         {/* Lab Picker */}
         <div className="field">
-          <label htmlFor="labSelect" className="label font-bold text-gray-900">
-            Fulfilling diagnostic laboratory
+          <label htmlFor="labSelect" className="label">
+            Laboratory
           </label>
-          <p className="field-hint">Choose the diagnostic lab to fulfil these tests</p>
+          <p className="field-hint">The lab that will do these tests</p>
           <select
             id="labSelect"
             value={labInstitutionId}
@@ -216,7 +203,7 @@ export function LabOrderForm({
             className="input input-wide"
             required
           >
-            <option value="">-- Choose laboratory --</option>
+            <option value="">Choose laboratory</option>
             {labs.map((lab) => (
               <option key={lab.id} value={lab.id}>
                 {lab.name} ({lab.city})
@@ -224,22 +211,23 @@ export function LabOrderForm({
             ))}
           </select>
           {fieldErrors.labInstitutionId && (
-            <p className="error text-xs mt-1">{fieldErrors.labInstitutionId}</p>
+            <p className="error text-sm mt-1">{fieldErrors.labInstitutionId}</p>
           )}
         </div>
 
         {/* Quick Suggestion Chips */}
         <div>
-          <p className="label">Common diagnostic panels:</p>
+          <p className="label">Common tests</p>
           <div className="flex flex-wrap gap-2">
             {COMMON_TESTS.map((testName) => (
               <button
                 key={testName}
                 type="button"
                 onClick={() => handleQuickAdd(testName)}
-                className="text-xs bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded px-2.5 py-1 text-slate-700 transition-colors"
+                className="btn btn-secondary btn-small"
               >
-                + {testName}
+                <Icon name="add" size={16} />
+                {testName}
               </button>
             ))}
           </div>
@@ -249,17 +237,17 @@ export function LabOrderForm({
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-gray-900">Requested Tests (1 to 10)</h2>
-              <p className="field-hint">Specify the diagnostic investigations required</p>
+              <h2 className="text-base font-bold">Requested tests (1 to 10)</h2>
+              <p className="field-hint">Add each test the patient needs</p>
             </div>
-            <span className="text-xs font-semibold text-gray-500">
+            <span className="text-sm font-semibold muted">
               {tests.length} / 10 tests
             </span>
           </div>
 
           {tests.map((testRow, idx) => (
             <div key={testRow.id} className="flex items-center gap-2">
-              <span className="text-xs font-bold text-gray-500 w-6">#{idx + 1}</span>
+              <span className="text-sm font-bold muted w-6">{idx + 1}</span>
               <input
                 type="text"
                 value={testRow.name}
@@ -272,17 +260,18 @@ export function LabOrderForm({
                 <button
                   type="button"
                   onClick={() => removeTest(testRow.id)}
-                  className="text-xs text-red-600 hover:text-red-800 font-semibold px-2 py-1"
-                  aria-label={`Remove test #${idx + 1}`}
+                  className="btn btn-secondary btn-small"
+                  aria-label={`Remove test ${idx + 1}`}
                 >
-                  ✕ Remove
+                  <Icon name="remove" size={18} />
+                  Remove
                 </button>
               )}
             </div>
           ))}
 
           {fieldErrors.tests && (
-            <p className="error text-xs mt-1">{fieldErrors.tests}</p>
+            <p className="error text-sm mt-1">{fieldErrors.tests}</p>
           )}
 
           {tests.length < 10 && (
@@ -291,25 +280,26 @@ export function LabOrderForm({
               onClick={() => addTest()}
               className="btn btn-secondary btn-small w-full mt-2"
             >
-              + Add another test ({10 - tests.length} remaining)
+              <Icon name="add" size={18} />
+              Add another test ({10 - tests.length} remaining)
             </button>
           )}
         </div>
 
-        <div className="flex items-center gap-4 pt-4 border-t border-slate-200">
-          <button
-            type="submit"
-            disabled={isPending}
-            className="btn btn-accent btn-large"
-          >
-            {isPending ? "Submitting order..." : "Place lab order"}
-          </button>
+        <div className="form-actions">
           <Link
             href={`/doctor/patients/${encodeURIComponent(patientId)}`}
             className="btn btn-secondary"
           >
             Cancel
           </Link>
+          <button
+            type="submit"
+            disabled={isPending}
+            className="btn btn-accent btn-large"
+          >
+            {isPending ? "Placing order…" : "Place lab order"}
+          </button>
         </div>
       </form>
     </div>

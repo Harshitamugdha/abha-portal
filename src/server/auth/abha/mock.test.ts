@@ -11,6 +11,18 @@ const asha: AbhaDirectoryEntry = {
   email: null,
   dob: new Date("1990-04-12T00:00:00Z"),
   gender: "F",
+  usesPassword: false,
+};
+
+const meeraWithPassword: AbhaDirectoryEntry = {
+  abhaNumber: "91100012345678",
+  abhaAddress: "meera.health@abdm",
+  name: "Meera Nair",
+  mobileLast4: "1111",
+  email: null,
+  dob: new Date("1992-01-01T00:00:00Z"),
+  gender: "F",
+  usesPassword: true,
 };
 
 const rohan: AbhaDirectoryEntry = {
@@ -21,12 +33,15 @@ const rohan: AbhaDirectoryEntry = {
   email: "rohan@example.com",
   dob: new Date("1985-09-03T00:00:00Z"),
   gender: "M",
+  usesPassword: false,
 };
 
 const findInFakeDirectory: FindInDirectory = async (input) => {
   if (input.kind === "number" && input.value === asha.abhaNumber) return asha;
   if (input.kind === "address" && input.value === asha.abhaAddress) return asha;
   if (input.kind === "number" && input.value === rohan.abhaNumber) return rohan;
+  if (input.kind === "number" && input.value === meeraWithPassword.abhaNumber) return meeraWithPassword;
+  if (input.kind === "address" && input.value === meeraWithPassword.abhaAddress) return meeraWithPassword;
   return null;
 };
 
@@ -255,5 +270,22 @@ describe("real OTP by email", () => {
 
     expect(sentEmails).toEqual([]);
     expect(await noEmail.verifyOtp(txnId, "123456")).toEqual({ abhaNumber: "91100000000002" });
+  });
+});
+
+describe("accounts that log in with a password", () => {
+  it("get a random OTP by email when they gave one", async () => {
+    meeraWithPassword.email = "meera@example.com";
+    const reply = await provider.requestOtp("meera.health@abdm");
+    meeraWithPassword.email = null;
+
+    expect(sentEmails).toEqual([{ email: "meera@example.com", otp: "654321" }]);
+    expect(await errorCodeOf(provider.verifyOtp(reply.txnId, "123456"))).toBe("OTP_INVALID");
+    expect(await provider.verifyOtp(reply.txnId, "654321")).toEqual({ abhaNumber: "91100012345678" });
+  });
+
+  it("get no OTP without an email, so the fixed OTP can't open them", async () => {
+    expect(await errorCodeOf(provider.requestOtp("91100012345678"))).toBe("VALIDATION_FAILED");
+    expect(await errorCodeOf(provider.requestOtp("meera.health@abdm"))).toBe("VALIDATION_FAILED");
   });
 });

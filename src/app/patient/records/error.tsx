@@ -22,7 +22,7 @@ export default function RecordsError({
       <div className="container dashboard">
         <div className="alert-panel" role="alert">
           <p className="error font-medium mb-2"><T>Something went wrong while retrieving records.</T></p>
-          <p className="text-sm text-gray-600 mb-4"><T>{error.message || "Please try again in a few moments."}</T></p>
+          <p className="text-sm muted mb-4"><T>{error.message || "Please try again in a few moments."}</T></p>
           <div className="row" style={{ gap: "10px" }}>
             <button onClick={reset} className="btn btn-accent">
               <T>Try again</T>

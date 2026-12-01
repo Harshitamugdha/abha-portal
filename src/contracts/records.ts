@@ -43,3 +43,8 @@ export const DocumentUpload = z.object({
   institutionId: Id,
 });
 export type DocumentUpload = z.infer<typeof DocumentUpload>;
+
+export const DocumentDelete = z.object({
+  recordId: Id,
+});
+export type DocumentDelete = z.infer<typeof DocumentDelete>;

@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { ConsentRequired } from "@/components/ui/consent-required";
+import { Icon } from "@/components/ui/icon";
+import { LoadingCards } from "@/components/ui/loading-cards";
 import { EmptyState } from "@/components/ui/empty-state";
 import { RecordCard } from "@/components/ui/record-card";
 import { groupRecordsByInstitution } from "@/components/ui/group-by-institution";
@@ -97,7 +99,7 @@ export function PatientViewer({
   return (
     <div className="space-y-6">
       {/* Patient Header Summary */}
-      <div className="card p-4 border border-slate-200">
+      <div className="card">
         <div
           className="row"
           style={{
@@ -108,8 +110,8 @@ export function PatientViewer({
           }}
         >
           <div>
-            <h1 className="text-xl font-bold text-gray-900">{patientName}</h1>
-            <p className="text-sm text-gray-500">
+            <h1 className="text-xl font-bold">{patientName}</h1>
+            <p className="text-sm muted">
               ABHA: <span className="font-mono">{abhaNumberMasked}</span>
             </p>
           </div>
@@ -118,23 +120,26 @@ export function PatientViewer({
               href={`/doctor/patients/${encodeURIComponent(patientId)}/prescribe`}
               className="btn btn-secondary btn-small"
             >
-              + Prescribe
+              <Icon name="add" size={18} />
+              Prescribe
             </Link>
             <Link
               href={`/doctor/patients/${encodeURIComponent(patientId)}/encounter`}
               className="btn btn-secondary btn-small"
             >
-              + Record visit
+              <Icon name="add" size={18} />
+              Record visit
             </Link>
             <Link
               href={`/doctor/patients/${encodeURIComponent(patientId)}/lab-order`}
               className="btn btn-secondary btn-small"
             >
-              + Order lab
+              <Icon name="add" size={18} />
+              Order lab test
             </Link>
             <Link
               href={`/doctor/patients/${encodeURIComponent(patientId)}/request-consent`}
-              className="btn btn-primary btn-small"
+              className="btn btn-small"
             >
               Request consent
             </Link>
@@ -145,7 +150,7 @@ export function PatientViewer({
       {/* Small banner from /api/v1/consents/latest (scopes and valid until) */}
       {isConsentActive && (
         <aside
-          className="p-3 bg-emerald-50 border border-emerald-200 rounded text-sm text-emerald-950 row"
+          className="notice row"
           style={{
             justifyContent: "space-between",
             alignItems: "center",
@@ -156,10 +161,10 @@ export function PatientViewer({
         >
           <div className="row" style={{ gap: "8px", alignItems: "center" }}>
             <div>
-              <strong className="text-emerald-900">You have access:</strong>{" "}
+              <strong>You have access:</strong>{" "}
               <span>{activeConsent.scopes.map((s) => RECORD_TYPE_LABELS[s]).join(", ")}</span>
               {activeConsent.validTo && (
-                <span className="text-emerald-700 ml-2 text-xs">
+                <span className="ml-2 text-sm">
                   (Valid until {formatIST(activeConsent.validTo)})
                 </span>
               )}
@@ -167,7 +172,7 @@ export function PatientViewer({
           </div>
           <Link
             href={`/doctor/patients/${encodeURIComponent(patientId)}/request-consent`}
-            className="text-xs text-emerald-800 underline font-medium"
+            className="accent-link"
           >
             Ask for more record types
           </Link>
@@ -207,9 +212,7 @@ export function PatientViewer({
 
       {/* Main State Views */}
       {state === "loading" && (
-        <div className="card text-center py-12">
-          <p className="muted">Loading patient records…</p>
-        </div>
+        <LoadingCards />
       )}
 
       {state === "consent" && (
@@ -224,9 +227,9 @@ export function PatientViewer({
         <div className="space-y-8">
           {groupedRecords.map((group) => (
             <section key={group.institutionId} className="institution-block">
-              <div className="flex items-center gap-2 mb-3 pb-2 border-b border-gray-200">
-                <h2 className="text-lg font-bold text-gray-900">{group.institutionName}</h2>
-                <span className="text-xs text-gray-500 font-medium ml-auto">
+              <div className="flex items-center gap-2 mb-3 pb-2 border-b border-(--border)">
+                <h2 className="text-lg font-bold">{group.institutionName}</h2>
+                <span className="text-sm muted font-medium ml-auto">
                   {group.records.length} {group.records.length === 1 ? "record" : "records"}
                 </span>
               </div>
@@ -243,7 +246,7 @@ export function PatientViewer({
       {state === "error" && (
         <div className="alert-panel" role="alert">
           <p className="error font-medium mb-1">Unable to load records</p>
-          <p className="text-sm text-gray-600 mb-3">
+          <p className="text-sm muted mb-3">
             {recordsError?.message || "An unexpected error occurred while fetching records."}
           </p>
           <button

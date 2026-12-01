@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LabelledNav } from "@/components/ui/labelled-nav";
+import { EmptyState } from "@/components/ui/empty-state";
 import { TopBar } from "@/components/ui/top-bar";
 import type { ConsentDTO } from "@/contracts/consent";
 import { getSession } from "@/server/auth/session";
@@ -81,7 +82,7 @@ export default async function ConsentCenterPage(props: PageProps<"/patient/conse
                 ))}
               </LabelledNav>
               <div className="tab-panel">
-                {shown.length === 0 && <p className="empty"><T>{emptyText}</T></p>}
+                {shown.length === 0 && <EmptyState message={emptyText} />}
                 {shown.map((consent) => (
                   <ConsentCard key={consent.id} consent={consent} />
                 ))}

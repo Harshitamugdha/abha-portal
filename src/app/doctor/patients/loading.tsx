@@ -1,3 +1,4 @@
+import { LoadingCards } from "@/components/ui/loading-cards";
 export default function DoctorPatientsLoading() {
   return (
     <main className="landing">
@@ -9,9 +10,7 @@ export default function DoctorPatientsLoading() {
       </section>
 
       <div className="container dashboard">
-        <div className="card text-center py-12">
-          <p className="muted">Searching patient…</p>
-        </div>
+        <LoadingCards />
       </div>
     </main>
   );

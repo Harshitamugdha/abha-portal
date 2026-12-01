@@ -5,7 +5,7 @@ import { HINDI } from "./hindi";
 import { isStaffArea, toLanguage } from "./language";
 import { translate, translateDate } from "./translate";
 
-const FOLDERS = ["src/app/(public)", "src/app/(auth)", "src/app/patient", "src/components/ui"];
+const FOLDERS = ["src/app/(public)", "src/app/(auth)", "src/app/patient", "src/app/abha-address", "src/components/ui"];
 
 function filesIn(folder: string): string[] {
   const files: string[] = [];
@@ -25,7 +25,7 @@ function phrasesIn(source: string): string[] {
   const patterns = [
     /<T(?: values=\{\{[^}]*\}\})?>\s*([^<{]+?)\s*<\/T>/g,
     /<T(?: values=\{\{[^}]*\}\})?>\s*\{"([^"]+)"\}\s*<\/T>/g,
-    /\bt\("([^"]+)"/g,
+    /\b(?:t|showToast)\("([^"]+)"/g,
     /\b(?:label|empty|text|title|question|answer|link|tab|hint|detail|caption|kicker|message)(?:: |=|:\n\s+)"([^"\n]+)"/g,
   ];
   for (const pattern of patterns) {

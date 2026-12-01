@@ -17,7 +17,7 @@ export default function DoctorPatientViewerError({
       <div className="container dashboard">
         <div className="alert-panel" role="alert">
           <p className="error font-medium mb-2">Unable to load patient records.</p>
-          <p className="text-sm text-gray-700 mb-4">
+          <p className="text-sm mb-4">
             {error.message || "An unexpected error occurred while loading patient records. Please try again."}
           </p>
           <div className="row" style={{ gap: "10px" }}>

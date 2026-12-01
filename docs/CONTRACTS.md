@@ -209,7 +209,8 @@ type Action =
   | 'prescription:lookup' | 'prescription:dispense'
   | 'patient:lookup'
   | 'institution:manage' | 'staff:verify'
-  | 'audit:read:self' | 'audit:read:all';
+  | 'audit:read:self' | 'audit:read:all'
+  | 'profile:manage:self' | 'record:delete:self';
 
 type Resource =
   | { kind: 'record'; record: Pick<HealthRecord, 'id'|'patientId'|'type'|'authorId'|'institutionId'> }
@@ -235,6 +236,7 @@ function authorize(user: SessionUser, action: Action, resource: Resource): Promi
 |---|---|---|---|---|---|
 | `record:read` / `record:list` | own only | C | — | — | — |
 | `record:create:self` (upload document) | own only | — | — | — | — |
+| `record:delete:self` (own uploaded document) | own uploads only | — | — | — | — |
 | `record:create:clinical` (encounter, prescription) | — | C* | — | — | — |
 | `file:read` | own only | C | — | own uploads | — |
 | `consent:request` | — | ✓ | — | — | — |
@@ -246,6 +248,7 @@ function authorize(user: SessionUser, action: Action, resource: Resource): Promi
 | `prescription:lookup` / `prescription:dispense` | — | — | by share code | — | — |
 | `institution:manage` / `staff:verify` | — | — | — | — | ✓ |
 | `audit:read:self` | own patientId | — | — | — | — |
+| `profile:manage:self` (read own ABHA, change ABHA address) | own only | — | — | — | — |
 | `audit:read:all` | — | — | — | — | ✓ |
 
 \* Writing clinical records needs an active consent of **any** scope for that patient (the doctor
@@ -260,12 +263,12 @@ is treating them). The record written is then readable by the doctor as author (
 - **`patientRecords.types: []` means all types.** `allowedTypes` = requested ∩ consented scopes; may be
   `[]` (then the data function returns an empty page).
 - **Resources per action:** `record:create:self`, `record:create:clinical`, `labOrder:create`,
-  `consent:request`, `patient:lookup`, `audit:read:self` and `consent:list` take
-  `{ kind: 'patient', patientId }`; `file:read` takes the owning `record`; `labOrder:list:lab`,
+  `consent:request`, `patient:lookup`, `audit:read:self`, `profile:manage:self` and `consent:list` take
+  `{ kind: 'patient', patientId }`; `file:read` takes the owning `record`; `record:delete:self` takes the `record`; `labOrder:list:lab`,
   `institution:manage`, `staff:verify`, `audit:read:all` take `{ kind: 'none' }`. A wrong kind is denied
   (`FORBIDDEN`, reason `BAD_RESOURCE`).
 - **Audit reasons:** `OWNER`, `ROLE`, `AUTHOR`, `CONSENT`, `NO_ACTIVE_CONSENT`, `SCOPE_EXCLUDED`,
-  `NOT_OWNER`, `WRONG_ROLE`, `UNVERIFIED`, `BAD_RESOURCE`.
+  `NOT_OWNER`, `WRONG_ROLE`, `UNVERIFIED`, `BAD_RESOURCE`, `NOT_UPLOADER`.
 
 Unverified staff: every action → `STAFF_UNVERIFIED`. The policy matrix is tested as a table in
 `authorize.test.ts`. **Every cell above has a test.**
@@ -283,6 +286,10 @@ Every entry point calls a data function in `src/server/<domain>/`, which calls `
 |---|---|---|
 | Route Handler POST | `/auth/abha/otp` | `AbhaOtpRequest { abha }` (number or address) → `{ txnId, maskedMobile, devOtp? }` (`devOtp` only in development) |
 | Route Handler POST | `/auth/abha/verify` | `AbhaVerifyRequest { txnId, otp }` → sets cookie; `{ user: SessionUser }` |
+| Server Action | `registerPatient` | `PatientRegisterRequest { fullName, dob, gender: F\|M\|O, mobile (10 digits, only last 4 kept), email?, password (8+) }` → `MyAbhaDTO`. Creates a PATIENT with a generated ABHA address (name + 4 digits) and mock ABHA number; doesn't log in. Public (no session) |
+| Route Handler POST | `/auth/abha/password` | `AbhaPasswordLoginRequest { abha (number or address), password }` → sets cookie; `{ user }`. Same `UNAUTHENTICATED` error for every wrong combination. Accounts with a password get an OTP only by email; with no email `/auth/abha/otp` → `VALIDATION_FAILED` |
+| Server Action | `createAbhaAddress` | `AbhaAddressCreate { name }` (8 to 18 characters: letters, digits, single `.` or `_` in the middle; lowercased) → `MyAbhaDTO { abhaNumber, abhaAddress }`. Replaces the patient's own address with `name@abdm`. `CONFLICT` if taken or unchanged |
+| Data function | `getMyAbha(user)` | → `MyAbhaDTO`. Used by `/abha-address` |
 | Server Action | `registerStaff` | `StaffRegisterRequest { name, email, password (8+ chars), role: DOCTOR\|PHARMACY\|LAB, institutionId, hprId? (required for DOCTOR) }` → `{ userId }`. Creates an **unverified** user + membership; doesn't log in. `CONFLICT` if the email is taken; `VALIDATION_FAILED` if the institution type doesn't match the role. Public (no session) |
 | Route Handler POST | `/auth/staff/login` | `StaffLoginRequest { email, password }` → sets cookie; `{ user, redirectTo }` (`/doctor`, `/lab`, `/pharmacy` or `/admin`) |
 | Route Handler POST | `/auth/logout` | → `204`, cookie cleared |
@@ -314,6 +321,7 @@ otherwise `CONFLICT`.
 | Route Handler GET | `/patients/:patientId/records?type=&institutionId=&from=&to=&page=` | → `Page<RecordDTO>`. Doctor: consented scopes only; **no active consent → `403 CONSENT_REQUIRED`** |
 | Route Handler GET | `/records/:id` | → `RecordDTO` (+ `prescription` when type is PRESCRIPTION) |
 | Data function | `listPatientRecords`, `getRecord` | Same shapes, called directly by the patient's Server Components |
+| Server Action | `deleteDocument` | `DocumentDelete { recordId }` → `{ recordId }`. Deletes the record, its `FileObject` and its `StoredFile` together. Only a `DOCUMENT` with `authorId` null owned by the patient; anything else of theirs → `FORBIDDEN`. Audit rows stay |
 | Server Action | `uploadDocument` | `FormData`: `file` + `DocumentUpload { title, occurredAt, institutionId }` → `RecordDTO` |
 | Route Handler GET | `/files/:id` | → file stream, `Content-Disposition: inline`. Authorized per request; never a public URL |
 

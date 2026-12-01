@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { registerStaff } from "./actions";
+import { Icon, type IconName } from "@/components/ui/icon";
 import { T } from "@/i18n/t";
 import { useT } from "@/i18n/language-provider";
 
@@ -14,10 +15,18 @@ type Institution = {
   type: string;
 };
 
-const ROLES = [
-  { value: "DOCTOR", label: "Doctor", detail: "Works at a hospital", institutionType: "HOSPITAL" },
-  { value: "PHARMACY", label: "Pharmacy", detail: "Dispenses prescriptions", institutionType: "PHARMACY" },
-  { value: "LAB", label: "Lab", detail: "Uploads test results", institutionType: "LAB" },
+type RoleChoice = {
+  value: string;
+  label: string;
+  detail: string;
+  institutionType: string;
+  icon: IconName;
+};
+
+const ROLES: RoleChoice[] = [
+  { value: "DOCTOR", label: "Doctor", detail: "Works at a hospital", institutionType: "HOSPITAL", icon: "doctor" },
+  { value: "PHARMACY", label: "Pharmacy", detail: "Dispenses prescriptions", institutionType: "PHARMACY", icon: "pharmacy" },
+  { value: "LAB", label: "Lab", detail: "Uploads test results", institutionType: "LAB", icon: "lab" },
 ];
 
 function institutionTypeFor(role: string) {
@@ -120,6 +129,7 @@ export function RegisterForm({ institutions }: { institutions: Institution[] }) 
                 <strong>{t(item.label)}</strong>
                 <span className="field-hint">{t(item.detail)}</span>
               </span>
+              <Icon name={item.icon} size={28} />
             </label>
           ))}
         </div>

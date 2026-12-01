@@ -13,14 +13,14 @@ export default function LabOrdersError({
   return (
     <main className="landing">
       <PageHead
-        kicker="Diagnostic portal"
-        title="Diagnostic lab orders"
+        kicker="Laboratory"
+        title="Lab orders"
       />
 
       <div className="container dashboard">
         <div className="alert-panel" role="alert">
-          <p className="error font-medium mb-2">Unable to retrieve diagnostic lab orders.</p>
-          <p className="text-sm text-gray-700 mb-4">
+          <p className="error font-medium mb-2">Could not load the lab orders.</p>
+          <p className="text-sm mb-4">
             {error.message || "An unexpected error occurred while loading lab orders. Please try again."}
           </p>
           <div className="row" style={{ gap: "10px" }}>

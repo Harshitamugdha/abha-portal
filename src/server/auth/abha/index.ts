@@ -26,6 +26,7 @@ async function findInDatabase(input: AbhaInput) {
     email: profile.email,
     dob: profile.dob,
     gender: profile.gender,
+    usesPassword: profile.user.passwordHash !== null,
   };
 }
 

@@ -2,6 +2,8 @@
 
 import { startTransition, useOptimistic, useState } from "react";
 import Link from "next/link";
+import { useToast } from "@/components/ui/toast";
+import { Icon } from "@/components/ui/icon";
 import { useRouter } from "next/navigation";
 import { createPrescription } from "@/app/actions/clinical";
 import { PrescriptionCreate } from "@/contracts/clinical";
@@ -59,6 +61,7 @@ export function PrescribeForm({
   const [notes, setNotes] = useState("");
   const [institutionId, setInstitutionId] = useState("");
 
+  const showToast = useToast();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
@@ -159,7 +162,7 @@ export function PrescribeForm({
           // Action returned ok: false -> row disappears upon transition completion, error message shown
           if (res.error.code === "CONSENT_REQUIRED") {
             setFormError(
-              "Consent required: You do not have an active consent to write prescriptions for this patient.",
+              "Consent required. You do not have an active consent to write prescriptions for this patient.",
             );
           } else if (res.error.code === "VALIDATION_FAILED") {
             setFormError(res.error.message || "Validation failed on the submitted prescription.");
@@ -170,6 +173,7 @@ export function PrescribeForm({
         }
 
         // On success: show share code and refresh server state
+        showToast("Prescription issued.");
         setResult(res.data);
         router.refresh();
       } catch {
@@ -183,33 +187,17 @@ export function PrescribeForm({
   if (result) {
     return (
       <div className="space-y-8">
-        <div className="card text-center p-8 bg-emerald-50 border-2 border-emerald-400 rounded-lg">
-          <span className="badge badge-success mb-3 font-semibold">Prescription Issued</span>
-          <h2 className="text-2xl font-bold text-emerald-950 mb-2">Prescription Created Successfully</h2>
-          <p className="text-sm text-emerald-900 mb-6">
-            A prescription for <strong>{patientName}</strong> has been recorded and is valid for 30 days.
-          </p>
-
-          <div className="my-6 p-6 bg-white border-2 border-dashed border-emerald-500 rounded-lg inline-block shadow-sm">
-            <p className="text-xs uppercase tracking-widest font-bold text-gray-500 mb-2">Prescription Share Code</p>
-            <div
-              className="text-5xl md:text-6xl font-mono font-extrabold tracking-widest text-emerald-700 select-all"
-              data-testid="share-code"
-            >
+        <div className="form-card success-card form-narrow" role="status">
+          <h2>Prescription issued</h2>
+          <p>The prescription for {patientName} is saved and valid for 30 days.</p>
+          <div className="share-code">
+            <p className="muted">Share code</p>
+            <p className="share-code-value" data-testid="share-code">
               {result.shareCode}
-            </div>
-            <p className="text-xs text-gray-500 mt-2">
-              Give this 6-character code to the patient or pharmacy to dispense.
             </p>
+            <p className="muted">Give this code to the patient or the pharmacy.</p>
           </div>
-
-          <div className="mt-6 flex justify-center gap-4">
-            <Link
-              href={`/doctor/patients/${encodeURIComponent(patientId)}`}
-              className="btn btn-primary btn-large inline-block"
-            >
-              ← Return to patient viewer
-            </Link>
+          <div className="form-actions">
             <button
               type="button"
               onClick={() => {
@@ -217,16 +205,20 @@ export function PrescribeForm({
                 setRows([createInitialRow()]);
                 setNotes("");
               }}
-              className="btn btn-secondary btn-large"
+              className="btn btn-secondary"
             >
               Write another prescription
             </button>
+            <Link href={`/doctor/patients/${encodeURIComponent(patientId)}`} className="btn btn-accent">
+              <Icon name="back" size={20} />
+              Back to patient records
+            </Link>
           </div>
         </div>
 
         {/* Existing Prescriptions List */}
         <section aria-labelledby="prescriptions-heading" className="space-y-4">
-          <h2 id="prescriptions-heading" className="text-lg font-bold text-gray-900">
+          <h2 id="prescriptions-heading" className="text-lg font-bold">
             Prescriptions for {patientName} ({optimisticPrescriptions.length})
           </h2>
           <div className="space-y-3">
@@ -243,25 +235,25 @@ export function PrescribeForm({
     <div className="space-y-8">
       {formError && (
         <div className="alert-panel" role="alert">
-          <p className="error font-medium mb-1">Prescription Error</p>
-          <p className="text-sm text-gray-700">{formError}</p>
+          <p className="error font-medium mb-1">Could not issue the prescription</p>
+          <p className="text-sm">{formError}</p>
           {formError.includes("Consent required") && (
             <div className="mt-3">
               <Link
                 href={`/doctor/patients/${encodeURIComponent(patientId)}/request-consent`}
-                className="text-xs text-amber-900 underline font-semibold"
+                className="accent-link"
               >
-                → Go to Request Consent form
+                Request consent
               </Link>
             </div>
           )}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="form-card space-y-6">
+      <form onSubmit={handleSubmit} className="form-card form-narrow">
         {hasMultipleInstitutions && (
           <div className="field">
-            <label htmlFor="institutionSelect" className="label font-bold text-gray-900">
+            <label htmlFor="institutionSelect" className="label">
               Prescribing institution
             </label>
             <p className="field-hint">Select the hospital you are prescribing on behalf of</p>
@@ -272,7 +264,7 @@ export function PrescribeForm({
               className="input input-wide"
               required
             >
-              <option value="">-- Choose hospital --</option>
+              <option value="">Choose hospital</option>
               {institutions.map((inst) => (
                 <option key={inst.id} value={inst.id}>
                   {inst.name}
@@ -286,10 +278,10 @@ export function PrescribeForm({
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-gray-900">Prescription Medicines</h2>
-              <p className="field-hint">Add 1 to 10 prescribed medications for {patientName}</p>
+              <h2 className="text-base font-bold">Medicines</h2>
+              <p className="field-hint">Add 1 to 10 medicines for {patientName}</p>
             </div>
-            <span className="text-xs font-semibold text-gray-500">
+            <span className="text-sm font-semibold muted">
               {rows.length} / 10 medicines
             </span>
           </div>
@@ -303,20 +295,21 @@ export function PrescribeForm({
             return (
               <div
                 key={row.id}
-                className="card p-4 border border-slate-200 bg-slate-50 relative rounded"
+                className="card"
               >
                 <div className="flex items-center justify-between mb-3">
-                  <span className="font-semibold text-sm text-slate-800">
-                    Medicine #{index + 1}
+                  <span className="font-semibold text-sm">
+                    Medicine {index + 1}
                   </span>
                   {rows.length > 1 && (
                     <button
                       type="button"
                       onClick={() => removeRow(row.id)}
-                      className="text-xs text-red-600 hover:text-red-800 font-semibold"
-                      aria-label={`Remove medicine #${index + 1}`}
+                      className="btn btn-secondary btn-small"
+                      aria-label={`Remove medicine ${index + 1}`}
                     >
-                      ✕ Remove
+                      <Icon name="remove" size={18} />
+                      Remove
                     </button>
                   )}
                 </div>
@@ -325,7 +318,7 @@ export function PrescribeForm({
                   {/* Drug Name */}
                   <div className="field">
                     <label className="label">
-                      Medicine / Drug name
+                      Medicine name
                     </label>
                     <input
                       type="text"
@@ -336,7 +329,7 @@ export function PrescribeForm({
                       required
                     />
                     {fieldErrors[drugKey] && (
-                      <p className="error text-xs mt-1">{fieldErrors[drugKey]}</p>
+                      <p className="error text-sm mt-1">{fieldErrors[drugKey]}</p>
                     )}
                   </div>
 
@@ -354,7 +347,7 @@ export function PrescribeForm({
                       required
                     />
                     {fieldErrors[doseKey] && (
-                      <p className="error text-xs mt-1">{fieldErrors[doseKey]}</p>
+                      <p className="error text-sm mt-1">{fieldErrors[doseKey]}</p>
                     )}
                   </div>
 
@@ -372,14 +365,14 @@ export function PrescribeForm({
                       required
                     />
                     {fieldErrors[freqKey] && (
-                      <p className="error text-xs mt-1">{fieldErrors[freqKey]}</p>
+                      <p className="error text-sm mt-1">{fieldErrors[freqKey]}</p>
                     )}
                   </div>
 
                   {/* Duration in Days */}
                   <div className="field">
                     <label className="label">
-                      Duration (days: 1–90)
+                      Duration in days (1 to 90)
                     </label>
                     <input
                       type="number"
@@ -391,7 +384,7 @@ export function PrescribeForm({
                       required
                     />
                     {fieldErrors[durationKey] && (
-                      <p className="error text-xs mt-1">{fieldErrors[durationKey]}</p>
+                      <p className="error text-sm mt-1">{fieldErrors[durationKey]}</p>
                     )}
                   </div>
                 </div>
@@ -399,7 +392,7 @@ export function PrescribeForm({
                 {/* Optional Instructions */}
                 <div className="field mt-3">
                   <label className="label">
-                    Instructions / Notes (optional)
+                    Instructions (optional)
                   </label>
                   <input
                     type="text"
@@ -419,17 +412,18 @@ export function PrescribeForm({
               onClick={addRow}
               className="btn btn-secondary btn-small w-full"
             >
-              + Add another medicine ({10 - rows.length} remaining)
+              <Icon name="add" size={18} />
+              Add another medicine ({10 - rows.length} remaining)
             </button>
           )}
         </div>
 
         {/* Overall Clinical Notes */}
         <div className="field">
-          <label htmlFor="notes" className="label font-bold text-gray-900">
-            Clinical advice / Doctor remarks (optional)
+          <label htmlFor="notes" className="label">
+            Advice for the patient (optional)
           </label>
-          <p className="field-hint">Any dietary recommendations or follow-up notes (max 500 characters)</p>
+          <p className="field-hint">Any dietary recommendations or follow-up notes (up to 500 characters)</p>
           <textarea
             id="notes"
             value={notes}
@@ -441,36 +435,36 @@ export function PrescribeForm({
           />
         </div>
 
-        <div className="flex items-center gap-4 pt-4 border-t border-slate-200">
-          <button
-            type="submit"
-            disabled={isPending}
-            className="btn btn-accent btn-large"
-          >
-            {isPending ? "Issuing prescription..." : "Issue prescription"}
-          </button>
+        <div className="form-actions">
           <Link
             href={`/doctor/patients/${encodeURIComponent(patientId)}`}
             className="btn btn-secondary"
           >
             Cancel
           </Link>
+          <button
+            type="submit"
+            disabled={isPending}
+            className="btn btn-accent btn-large"
+          >
+            {isPending ? "Issuing…" : "Issue prescription"}
+          </button>
         </div>
       </form>
 
       {/* Optimistic Prescriptions List */}
-      <section aria-labelledby="prescriptions-heading" className="space-y-4 pt-4 border-t border-slate-200">
+      <section aria-labelledby="prescriptions-heading" className="space-y-4 pt-4 border-t border-(--border)">
         <div className="flex items-center justify-between">
-          <h2 id="prescriptions-heading" className="text-lg font-bold text-gray-900">
+          <h2 id="prescriptions-heading" className="text-lg font-bold">
             Prescriptions for {patientName}
           </h2>
-          <span className="text-xs text-gray-500 font-semibold">
+          <span className="text-sm muted font-semibold">
             {optimisticPrescriptions.length} {optimisticPrescriptions.length === 1 ? "record" : "records"}
           </span>
         </div>
 
         {optimisticPrescriptions.length === 0 ? (
-          <p className="text-sm text-gray-500 italic p-4 bg-slate-50 border border-slate-200 rounded">
+          <p className="empty">
             No prescriptions on file for this patient.
           </p>
         ) : (
@@ -491,48 +485,44 @@ function PrescriptionRow({ prescription }: { prescription: OptimisticPrescriptio
 
   return (
     <article
-      className={`card p-4 border transition-all ${
-        isPending
-          ? "border-amber-400 bg-amber-50/50"
-          : "border-slate-200 bg-white"
-      }`}
+      className="card"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-2">
           {isPending ? (
-            <span className="badge badge-amber font-semibold animate-pulse">Saving...</span>
+            <span className="badge badge-amber">Saving…</span>
           ) : (
-            <span className="badge badge-success font-semibold">Prescription</span>
+            <span className="badge badge-navy">Prescription</span>
           )}
-          <span className="text-xs font-medium px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200">
+          <span className="badge badge-grey">
             {prescription.institutionName}
           </span>
           {prescription.prescription?.shareCode && !isPending && (
-            <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-800 border border-slate-200">
+            <span className="code">
               Share code: {prescription.prescription.shareCode}
             </span>
           )}
         </div>
-        <span className="text-xs text-gray-500">
+        <span className="text-sm muted">
           {isPending ? "Just now" : formatIST(prescription.occurredAt)}
         </span>
       </div>
 
-      <h3 className="font-semibold text-sm text-gray-900 mb-1">{prescription.title}</h3>
+      <h3 className="font-semibold text-sm mb-1">{prescription.title}</h3>
 
       {prescription.authorName && (
-        <p className="text-xs text-gray-600 mb-2">
-          Prescribed by <span className="font-medium text-gray-800">{prescription.authorName}</span>
+        <p className="text-sm muted mb-2">
+          Prescribed by <span className="font-medium">{prescription.authorName}</span>
         </p>
       )}
 
       {items.length > 0 && (
-        <div className="mt-2 pt-2 border-t border-slate-100">
-          <ul className="list-disc list-inside text-xs text-gray-700 space-y-0.5">
+        <div className="mt-2 pt-2 border-t border-(--border)">
+          <ul className="list-disc list-inside text-sm space-y-0.5">
             {items.map((item, idx) => (
               <li key={idx}>
-                <strong>{item.drug}</strong> — {item.dose} ({item.frequency}, {item.durationDays} days)
-                {item.notes && <span className="text-gray-500"> — {item.notes}</span>}
+                <strong>{item.drug}</strong>, {item.dose} ({item.frequency}, {item.durationDays} days)
+                {item.notes && <span className="muted">: {item.notes}</span>}
               </li>
             ))}
           </ul>
@@ -540,7 +530,7 @@ function PrescriptionRow({ prescription }: { prescription: OptimisticPrescriptio
       )}
 
       {prescription.summary && (
-        <p className="text-xs text-gray-600 mt-2 italic bg-slate-50 p-2 rounded border border-slate-100">
+        <p className="text-sm muted mt-2 bg-(--panel) p-2 rounded-xl border border-(--border)">
           Remarks: {prescription.summary}
         </p>
       )}

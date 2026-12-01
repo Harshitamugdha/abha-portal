@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { RECORD_TYPE_LABELS } from "@/components/ui/record-labels";
 import { RecordTimeline } from "@/components/ui/record-timeline";
@@ -80,7 +81,7 @@ export default async function PatientRecordsPage(props: PageProps) {
 
         <div className="container dashboard">
           {/* Plain GET Filter Form */}
-          <form method="GET" action="/patient/records" className="card mb-6">
+          <form method="GET" action="/patient/records" className="card">
             <div className="row" style={{ gap: "16px", alignItems: "flex-end" }}>
               <label className="label" style={{ minWidth: "180px" }}>
                 <span><T>Record type</T></span>
@@ -168,8 +169,9 @@ export default async function PatientRecordsPage(props: PageProps) {
                 <LabelledNav label="Pages" className="row">
                   <div>
                     {data.page > 1 && (
-                      <Link className="accent-link" href={pageUrl(data.page - 1)}>
-                        <T>← Newer</T>
+                      <Link className="accent-link icon-link" href={pageUrl(data.page - 1)}>
+                        <Icon name="back" size={18} />
+                        <T>Newer</T>
                       </Link>
                     )}
                   </div>
@@ -180,8 +182,9 @@ export default async function PatientRecordsPage(props: PageProps) {
                   </span>
                   <div>
                     {data.page < lastPage && (
-                      <Link className="accent-link" href={pageUrl(data.page + 1)}>
-                        <T>Older →</T>
+                      <Link className="accent-link icon-link" href={pageUrl(data.page + 1)}>
+                        <T>Older</T>
+                        <Icon name="next" size={18} />
                       </Link>
                     )}
                   </div>

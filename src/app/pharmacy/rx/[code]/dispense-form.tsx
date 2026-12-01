@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { dispensePrescription } from "@/app/actions/pharmacy";
+import { useToast } from "@/components/ui/toast";
 import { formatIST } from "@/contracts/format";
 
 type DispenseFormProps = {
@@ -12,6 +13,7 @@ type DispenseFormProps = {
 
 export function DispenseForm({ recordId, dispensedAt }: DispenseFormProps) {
   const router = useRouter();
+  const showToast = useToast();
   const [isPending, startTransition] = useTransition();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successDate, setSuccessDate] = useState<string | null>(dispensedAt);
@@ -30,6 +32,7 @@ export function DispenseForm({ recordId, dispensedAt }: DispenseFormProps) {
     startTransition(async () => {
       const res = await dispensePrescription({ recordId });
       if (res.ok) {
+        showToast("Marked as dispensed.");
         setSuccessDate(res.data.dispensedAt);
         router.refresh();
       } else {

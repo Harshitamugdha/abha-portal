@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Icon } from "@/components/ui/icon";
 import { TopBar } from "@/components/ui/top-bar";
 import type { ConsentDTO } from "@/contracts/consent";
 import { listMyAccessLog } from "@/server/audit/queries";
@@ -96,18 +97,27 @@ export default async function PatientHomePage() {
             </h2>
             <div className="tiles">
               <Link href="/patient/records" className="tile">
+                <Icon name="records" />
                 <span className="tile-title"><T>Health records</T></span>
                 <span className="muted"><T>View your medical timeline from all hospitals, clinics, and labs.</T></span>
               </Link>
               <Link href="/patient/upload" className="tile">
+                <Icon name="upload" />
                 <span className="tile-title"><T>Upload document</T></span>
                 <span className="muted"><T>Add your own past health records, discharge summaries, or prescriptions.</T></span>
               </Link>
               <Link href="/patient/consents" className="tile">
+                <Icon name="consent" />
                 <span className="tile-title"><T>Consents</T></span>
                 <span className="muted"><T>Approve, deny or revoke doctors&apos; access to your records.</T></span>
               </Link>
+              <Link href="/abha-address" className="tile">
+                <Icon name="address" />
+                <span className="tile-title"><T>Change your ABHA address</T></span>
+                <span className="muted"><T>Choose a new short name to log in with.</T></span>
+              </Link>
               <Link href="/patient/access-log" className="tile">
+                <Icon name="eye" />
                 <span className="tile-title"><T>Who viewed my records</T></span>
                 <span className="muted"><T>Every look at your records, including refused ones.</T></span>
               </Link>

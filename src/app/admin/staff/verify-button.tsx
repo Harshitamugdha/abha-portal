@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { useToast } from "@/components/ui/toast";
 import { verifyStaff } from "@/app/actions/admin";
 
 type VerifyButtonProps = {
@@ -11,6 +12,7 @@ type VerifyButtonProps = {
 
 export function VerifyButton({ userId, name }: VerifyButtonProps) {
   const router = useRouter();
+  const showToast = useToast();
   const [isPending, startTransition] = useTransition();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -19,6 +21,7 @@ export function VerifyButton({ userId, name }: VerifyButtonProps) {
     startTransition(async () => {
       const res = await verifyStaff({ userId });
       if (res.ok) {
+        showToast("{name} is now verified.", { name: name });
         router.refresh();
       } else {
         setErrorMsg(res.error.message || "Could not verify this account.");

@@ -3,6 +3,20 @@
 
 ---
 
+## [2026-12-01 22:30] ABHA address page, toasts, icons, page polish
+
+**Done:** `/abha-address` (explanation when logged out, form when logged in as a patient), `profile:manage:self`
+policy with matrix row and unit tests, toasts, Phosphor icons behind `Icon`, one corner and colour rule on every
+page, skeleton loaders, empty states. Details and gates in `_INTEGRATION.md`, same date.
+
+**Files touched:** `app/abha-address/**`, `app/actions/profile.ts`, `server/auth/abha/address*.ts`,
+`server/unique-violation.ts`, `components/ui/{icon,toast,loading-cards}.tsx`, `(auth)/login/next-page.ts` (new) ·
+`globals.css`, `layout.tsx`, `authorize.ts`, `contracts/auth.ts`, portal pages (modified)
+
+**Open issues:** someone fluent to proofread the new lines in `src/i18n/hindi.ts`.
+
+---
+
 ## [2026-11-24 23:10] Patient portal UI — government-style redesign
 
 **Done:** Design critique of every screen, then fixed the patient portal. Site frame on every page:

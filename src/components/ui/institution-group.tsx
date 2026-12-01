@@ -14,9 +14,9 @@ export function InstitutionGroup({ records }: { records: RecordDTO[] }) {
     <div className="space-y-8">
       {groups.map((group) => (
         <section key={group.institutionId} className="institution-block">
-          <div className="flex items-center gap-2 mb-3 pb-2 border-b border-gray-200">
-            <h2 className="text-lg font-bold text-gray-900">{group.institutionName}</h2>
-            <span className="text-xs text-gray-500 font-medium ml-auto">
+          <div className="flex items-center gap-2 mb-3 pb-2 border-b border-(--border)">
+            <h2 className="text-lg font-bold">{group.institutionName}</h2>
+            <span className="text-sm muted font-medium ml-auto">
               {group.records.length} {group.records.length === 1 ? "record" : "records"}
             </span>
           </div>

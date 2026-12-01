@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useToast } from "@/components/ui/toast";
 import { T } from "@/i18n/t";
 import { useT } from "@/i18n/language-provider";
 
@@ -10,6 +11,7 @@ const NETWORK_ERROR = "Could not reach the server. Check your connection and try
 
 export function StaffLoginForm() {
   const router = useRouter();
+  const showToast = useToast();
   const t = useT();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -33,6 +35,7 @@ export function StaffLoginForm() {
         setError(body.error.message);
         return;
       }
+      showToast("You are logged in.");
       router.push(body.redirectTo);
       router.refresh();
     } catch {

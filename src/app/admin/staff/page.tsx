@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { PageHead } from "@/components/ui/page-head";
+import { EmptyState } from "@/components/ui/empty-state";
 import { TopBar } from "@/components/ui/top-bar";
 import { formatIST } from "@/contracts/format";
 import { listStaff } from "@/server/admin/admin";
@@ -44,7 +45,7 @@ export default async function AdminStaffPage() {
             <h2 id="pending" className="section-title">
               Waiting for verification ({pendingStaff.total})
             </h2>
-            {pendingStaff.items.length === 0 && <p className="empty">Nobody is waiting for verification.</p>}
+            {pendingStaff.items.length === 0 && <EmptyState message="Nobody is waiting for verification." />}
             {pendingStaff.items.length > 0 && (
               <div className="table-wrap">
                 <table className="table">

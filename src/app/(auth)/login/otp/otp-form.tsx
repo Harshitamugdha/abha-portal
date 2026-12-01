@@ -4,8 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCountdown } from "./use-countdown";
+import { useToast } from "@/components/ui/toast";
 import { T } from "@/i18n/t";
 import { useT } from "@/i18n/language-provider";
+import { pageAfterLogin, type NextPage } from "../next-page";
 
 const NETWORK_ERROR = "Could not reach the server. Check your connection and try again.";
 
@@ -14,10 +16,12 @@ type OtpFormProps = {
   maskedMobile: string;
   abha: string;
   firstDevOtp: string;
+  next: NextPage;
 };
 
-export function OtpForm({ firstTxnId, maskedMobile, abha, firstDevOtp }: OtpFormProps) {
+export function OtpForm({ firstTxnId, maskedMobile, abha, firstDevOtp, next }: OtpFormProps) {
   const router = useRouter();
+  const showToast = useToast();
   const t = useT();
   const countdown = useCountdown(30);
   const [txnId, setTxnId] = useState(firstTxnId);
@@ -43,7 +47,8 @@ export function OtpForm({ firstTxnId, maskedMobile, abha, firstDevOtp }: OtpForm
         setError(body.error.message);
         return;
       }
-      router.push("/patient");
+      showToast("You are logged in.");
+      router.push(pageAfterLogin(next));
       router.refresh();
     } catch {
       setError(NETWORK_ERROR);

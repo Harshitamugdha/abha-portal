@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { useToast } from "@/components/ui/toast";
 import { createInstitution, updateInstitution } from "@/app/actions/admin";
 import type { InstitutionDTO } from "@/contracts/admin";
 import type { InstitutionType } from "@/contracts/shared";
@@ -18,9 +19,9 @@ type InstitutionManagerProps = {
 
 export function InstitutionManager({ institutions }: InstitutionManagerProps) {
   const router = useRouter();
+  const showToast = useToast();
   const [isPending, startTransition] = useTransition();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -40,13 +41,11 @@ export function InstitutionManager({ institutions }: InstitutionManagerProps) {
     setType(inst.type);
     setCity(inst.city);
     setErrorMsg(null);
-    setSuccessMsg(null);
   }
 
   function cancelEdit() {
     clearForm();
     setErrorMsg(null);
-    setSuccessMsg(null);
   }
 
   async function save() {
@@ -54,7 +53,7 @@ export function InstitutionManager({ institutions }: InstitutionManagerProps) {
       const res = await updateInstitution({ id: editingId, name, type, city });
       if (res.ok) {
         clearForm();
-        setSuccessMsg(res.data.name + " was updated.");
+        showToast("{name} was updated.", { name: res.data.name });
         router.refresh();
       } else {
         setErrorMsg(res.error.message || "Could not update the institution.");
@@ -65,7 +64,7 @@ export function InstitutionManager({ institutions }: InstitutionManagerProps) {
     const res = await createInstitution({ name, type, city });
     if (res.ok) {
       clearForm();
-      setSuccessMsg(res.data.name + " was added.");
+      showToast("{name} was added.", { name: res.data.name });
       router.refresh();
     } else {
       setErrorMsg(res.error.message || "Could not add the institution.");
@@ -75,7 +74,6 @@ export function InstitutionManager({ institutions }: InstitutionManagerProps) {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setErrorMsg(null);
-    setSuccessMsg(null);
     startTransition(save);
   }
 
@@ -168,21 +166,16 @@ export function InstitutionManager({ institutions }: InstitutionManagerProps) {
               {errorMsg}
             </p>
           )}
-          {successMsg && (
-            <p className="success" role="status">
-              {successMsg}
-            </p>
-          )}
 
           <div className="form-actions">
-            <button type="submit" disabled={isPending} className="btn btn-accent">
-              {buttonLabel}
-            </button>
             {editingId && (
               <button type="button" onClick={cancelEdit} disabled={isPending} className="btn btn-secondary">
                 Cancel
               </button>
             )}
+            <button type="submit" disabled={isPending} className="btn btn-accent">
+              {buttonLabel}
+            </button>
           </div>
         </form>
       </section>

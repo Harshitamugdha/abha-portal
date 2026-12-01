@@ -36,6 +36,46 @@ export const AbhaProfileDTO = z.object({
 });
 export type AbhaProfileDTO = z.infer<typeof AbhaProfileDTO>;
 
+export const AbhaAddressCreate = z.object({
+  name: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(8, "Use at least 8 characters")
+    .max(18, "Use at most 18 characters")
+    .regex(/^[a-z0-9]+([._][a-z0-9]+)*$/, "Use letters, numbers, dots and underscores"),
+});
+export type AbhaAddressCreate = z.infer<typeof AbhaAddressCreate>;
+
+export const MyAbhaDTO = z.object({
+  abhaNumber: z.string().regex(/^\d{14}$/),
+  abhaAddress: z.string(),
+});
+export type MyAbhaDTO = z.infer<typeof MyAbhaDTO>;
+
+export const Gender = z.enum(["F", "M", "O"]);
+export type Gender = z.infer<typeof Gender>;
+
+function isPastDate(value: string) {
+  return new Date(value) < new Date();
+}
+
+export const PatientRegisterRequest = z.object({
+  fullName: z.string().trim().min(2, "Enter your full name").max(100),
+  dob: z.iso.date("Enter your date of birth").refine(isPastDate, "Date of birth must be in the past"),
+  gender: Gender,
+  mobile: z.string().regex(/^\d{10}$/, "Enter a 10-digit mobile number"),
+  email: z.email("Enter a valid email address").max(200).optional(),
+  password: z.string().min(8, "Use at least 8 characters").max(72),
+});
+export type PatientRegisterRequest = z.infer<typeof PatientRegisterRequest>;
+
+export const AbhaPasswordLoginRequest = z.object({
+  abha: z.string().trim().min(1).max(80),
+  password: z.string().min(1).max(72),
+});
+export type AbhaPasswordLoginRequest = z.infer<typeof AbhaPasswordLoginRequest>;
+
 export const StaffLoginRequest = z.object({
   email: z.email().max(200),
   password: z.string().min(1).max(200),

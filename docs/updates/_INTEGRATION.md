@@ -22,6 +22,36 @@ in one file, not scattered across three personal logs and a chat.
 
 ---
 
+## [2026-12-01 22:30] ABHA address page, toasts, icon library, page polish (Harshita -> Vivek, Ravuri)
+
+**Received / changed:**
+- **New dependency:** `@phosphor-icons/react` (MIT). Run `npm install` after pulling. Use it only through
+  `components/ui/icon.tsx`.
+- **Contract change:** action `profile:manage:self` (patient, own profile only) in `authorize()`;
+  `AbhaAddressCreate`, `MyAbhaDTO`, `createAbhaAddress`, `getMyAbha` (CONTRACTS §3, §4.1). No schema change.
+- `/abha-address`: public explanation; a logged-in patient replaces their address. `/login?next=abha-address`
+  is the only `next` value accepted.
+- **Patient sign-up:** `registerPatient` and `POST /auth/abha/password` (CONTRACTS §4.1). A new patient gives
+  basic details and a password on `/abha-address`, gets a generated address and mock ABHA number, and logs in
+  with the number or address and the password, or chooses OTP instead. Accounts
+  with a password get an OTP only by email (optional at sign-up), so the fixed OTP can't open them. No schema change (`User.passwordHash`).
+- **Delete own upload:** action `record:delete:self`, `deleteDocument` (CONTRACTS §3, §4.3), `server/records/delete.ts`.
+  Button on the patient's timeline cards and record page. `RecordCard` takes `children`.
+- `useToast()` from `components/ui/toast.tsx`, provider in the root layout. Success only; errors stay in the form.
+- Edited in Vivek's files (markup and copy): doctor viewer and its four forms, lab pages, record cards, file viewer,
+  modal, loading pages. Patient upload no longer reports every failure as "file larger than 5 MB".
+- Edited in Ravuri's files: `institution-manager.tsx`, `verify-button.tsx`, `dispense-form.tsx`, audit and staff empty states.
+
+**Gates:** `npm run check` PASS (498 tests), production build PASS on a seeded throwaway database. Browser: upload and delete, sign-up,
+password login, OTP refused without an email, address
+taken / unchanged / created, login with the new address, unknown `next` ignored, consent approve and revoke, lab
+result, staff verify, add institution.
+
+**Next:** Vivek and Ravuri to review. `lab/orders/[orderId]/page.tsx` reads `labOrder` with `db` directly
+instead of a data function with `authorize()` (rule 1): Vivek to move it.
+
+---
+
 ## [2026-12-01 15:00] Merge of origin/vivek (landing, institutions, Hindi) + fixes (Harshita -> Vivek)
 
 **Received / changed:** Vivek's 3 commits. Text conflicts: none. Semantic fixes made in the merge:

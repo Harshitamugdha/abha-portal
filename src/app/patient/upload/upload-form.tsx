@@ -4,9 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { uploadDocument } from "@/app/actions/records";
+import { useToast } from "@/components/ui/toast";
 import type { InstitutionChoice } from "@/server/records/institutions";
 import { T } from "@/i18n/t";
 import { useT } from "@/i18n/language-provider";
+
+const NETWORK_ERROR = "Could not reach the server. Check your connection and try again.";
 
 export function UploadDocumentForm({
   institutions,
@@ -14,6 +17,7 @@ export function UploadDocumentForm({
   institutions: InstitutionChoice[];
 }) {
   const router = useRouter();
+  const showToast = useToast();
   const t = useT();
   const [isPending, startTransition] = useTransition();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -37,6 +41,7 @@ export function UploadDocumentForm({
       try {
         const res = await uploadDocument(formData);
         if (res.ok) {
+          showToast("Document uploaded.");
           router.push("/patient/records");
         } else {
           setErrorMsg(res.error.message || "Failed to upload document.");
@@ -49,17 +54,8 @@ export function UploadDocumentForm({
             setFieldErrors(fe || {});
           }
         }
-      } catch (err: unknown) {
-        if (
-          err instanceof Error &&
-          (err.message.toLowerCase().includes("exceeded") ||
-            err.message.toLowerCase().includes("limit") ||
-            err.message.toLowerCase().includes("body"))
-        ) {
-          setErrorMsg("The file is larger than 5 MB.");
-        } else {
-          setErrorMsg("The file is larger than 5 MB.");
-        }
+      } catch {
+        setErrorMsg(NETWORK_ERROR);
       }
     });
   }
@@ -84,7 +80,7 @@ export function UploadDocumentForm({
             disabled={isPending}
           />
           {fieldErrors.title && (
-            <span className="error text-xs">{t(fieldErrors.title[0])}</span>
+            <span className="error text-sm">{t(fieldErrors.title[0])}</span>
           )}
         </label>
 
@@ -98,7 +94,7 @@ export function UploadDocumentForm({
             disabled={isPending}
           />
           {fieldErrors.occurredAt && (
-            <span className="error text-xs">{t(fieldErrors.occurredAt[0])}</span>
+            <span className="error text-sm">{t(fieldErrors.occurredAt[0])}</span>
           )}
         </label>
 
@@ -121,7 +117,7 @@ export function UploadDocumentForm({
             ))}
           </select>
           {fieldErrors.institutionId && (
-            <span className="error text-xs">{t(fieldErrors.institutionId[0])}</span>
+            <span className="error text-sm">{t(fieldErrors.institutionId[0])}</span>
           )}
         </label>
 
@@ -136,7 +132,7 @@ export function UploadDocumentForm({
             disabled={isPending}
           />
           {fieldErrors.file && (
-            <span className="error text-xs">{t(fieldErrors.file[0])}</span>
+            <span className="error text-sm">{t(fieldErrors.file[0])}</span>
           )}
         </label>
 

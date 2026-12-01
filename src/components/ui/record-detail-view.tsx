@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/icon";
 import { Badge } from "@/components/ui/badge";
 import { RECORD_TYPE_LABELS } from "@/components/ui/record-labels";
 import { FileViewerTrigger } from "@/components/ui/file-viewer";
@@ -12,32 +13,32 @@ export function RecordDetailView({ record }: { record: RecordDTO }) {
       <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
         <div className="row" style={{ gap: "8px" }}>
           <Badge><T>{RECORD_TYPE_LABELS[record.type]}</T></Badge>
-          <span className="text-xs font-medium px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200">
+          <span className="badge badge-grey">
             {record.institutionName}
           </span>
         </div>
-        <span className="text-sm text-gray-500">
+        <span className="text-sm muted">
           <T>Occurred</T>: <When value={record.occurredAt} />
         </span>
       </div>
 
       {record.authorName && (
         <div>
-          <p className="text-sm text-gray-500"><T>Author</T></p>
-          <p className="text-base font-medium text-gray-900">{record.authorName}</p>
+          <p className="text-sm muted"><T>Author</T></p>
+          <p className="text-base font-medium">{record.authorName}</p>
         </div>
       )}
 
       {record.summary && (
         <div>
-          <p className="text-sm text-gray-500 mb-1"><T>Clinical Summary</T></p>
-          <p className="text-base text-gray-800 whitespace-pre-wrap">{record.summary}</p>
+          <p className="text-sm muted mb-1"><T>Clinical summary</T></p>
+          <p className="text-base whitespace-pre-wrap">{record.summary}</p>
         </div>
       )}
 
       {isPrescription && record.prescription && (
-        <div className="border-t border-gray-100 pt-4">
-          <h3 className="font-semibold text-base mb-3"><T>Prescription Items</T></h3>
+        <div className="border-t border-(--border) pt-4">
+          <h3 className="font-semibold text-base mb-3"><T>Prescription items</T></h3>
           <div className="table-wrap">
             <table className="table">
               <thead>
@@ -66,26 +67,26 @@ export function RecordDetailView({ record }: { record: RecordDTO }) {
           </div>
 
           <div className="row mt-4" style={{ gap: "20px", flexWrap: "wrap", alignItems: "center" }}>
-            <div className="p-3 bg-gray-50 rounded border border-gray-200">
-              <span className="text-xs text-gray-500 block"><T>Pharmacy Share Code</T></span>
-              <span className="font-mono text-lg font-bold text-teal-900">
+            <div className="p-3 bg-(--panel) rounded-xl border border-(--border)">
+              <span className="text-sm muted block"><T>Pharmacy share code</T></span>
+              <span className="code">
                 {record.prescription.shareCode}
               </span>
             </div>
             <div>
-              <span className="text-xs text-gray-500 block"><T>Valid Until</T></span>
-              <span className="text-sm text-gray-700">
+              <span className="text-sm muted block"><T>Valid until</T></span>
+              <span className="text-sm">
                 <When value={record.prescription.expiresAt} />
               </span>
             </div>
             <div>
-              <span className="text-xs text-gray-500 block"><T>Dispense Status</T></span>
+              <span className="text-sm muted block"><T>Dispense status</T></span>
               {record.prescription.dispensedAt ? (
                 <span className="badge badge-green">
                   <T>Dispensed on</T> <When value={record.prescription.dispensedAt} />
                 </span>
               ) : (
-                <span className="badge badge-amber"><T>Undispensed</T></span>
+                <span className="badge badge-amber"><T>Not dispensed yet</T></span>
               )}
             </div>
           </div>
@@ -93,16 +94,16 @@ export function RecordDetailView({ record }: { record: RecordDTO }) {
       )}
 
       {record.fileId && (
-        <div className="border-t border-gray-100 pt-4">
-          <p className="text-sm text-gray-500 mb-2"><T>Attached Document</T></p>
+        <div className="border-t border-(--border) pt-4">
+          <p className="text-sm muted mb-2"><T>Attached document</T></p>
           <div
-            className="p-4 bg-slate-50 border border-slate-200 rounded row mb-3"
+            className="p-4 bg-(--panel) border border-(--border) rounded-xl row mb-3"
             style={{ justifyContent: "space-between", alignItems: "center" }}
           >
             <div className="row" style={{ gap: "8px", alignItems: "center" }}>
               <div>
-                <p className="text-sm font-medium text-slate-800"><T>Attached medical file</T></p>
-                <p className="text-xs text-slate-500"><T>Authorized access only (opens inline or in new tab)</T></p>
+                <p className="text-sm font-medium"><T>Attached medical file</T></p>
+                <p className="text-sm muted"><T>Authorized access only (opens inline or in new tab)</T></p>
               </div>
             </div>
             <div className="row" style={{ gap: "8px" }}>
@@ -110,9 +111,10 @@ export function RecordDetailView({ record }: { record: RecordDTO }) {
                 href={`/api/v1/files/${record.fileId}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-outline"
+                className="btn btn-secondary"
               >
-                <T>Open file ↗</T>
+                <Icon name="external" size={20} />
+                <T>Open file</T>
               </a>
             </div>
           </div>
@@ -120,7 +122,7 @@ export function RecordDetailView({ record }: { record: RecordDTO }) {
         </div>
       )}
 
-      <div className="border-t border-gray-100 pt-4 text-xs text-gray-400 row" style={{ justifyContent: "space-between" }}>
+      <div className="border-t border-(--border) pt-4 text-sm muted row" style={{ justifyContent: "space-between" }}>
         <span>
           <T>Record ID</T>: {record.id}
         </span>

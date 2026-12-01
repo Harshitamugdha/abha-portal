@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import type { StaffRegisterRequest } from "@/contracts/auth";
 import { db } from "@/server/db";
 import { ApiError } from "@/server/http";
+import { isUniqueViolation } from "@/server/unique-violation";
 
 const INSTITUTION_TYPE_FOR_ROLE = {
   DOCTOR: "HOSPITAL",
@@ -47,23 +48,13 @@ export async function createStaffAccount(input: StaffRegisterRequest) {
       },
     });
   } catch (error) {
-    if (isEmailTaken(error)) {
+    if (isUniqueViolation(error)) {
       throw new ApiError("CONFLICT", "An account with this email already exists.");
     }
     throw error;
   }
 
   return { userId: user.id };
-}
-
-function isEmailTaken(error: unknown) {
-  if (typeof error !== "object" || error === null) {
-    return false;
-  }
-  if (!("code" in error)) {
-    return false;
-  }
-  return error.code === "P2002";
 }
 
 export async function listInstitutionsForRegistration() {

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { formatIST } from "@/contracts/format";
 import type { LabOrderStatus } from "@/contracts/shared";
 import { PageHead } from "@/components/ui/page-head";
+import { EmptyState } from "@/components/ui/empty-state";
 import { TopBar } from "@/components/ui/top-bar";
 import { getSession } from "@/server/auth/session";
 import { listLabOrders } from "@/server/lab/list";
@@ -91,7 +92,7 @@ export default async function LabDashboardPage({ searchParams }: PageProps) {
             </Link>
           </nav>
 
-          {ordersPage.items.length === 0 && <p className="empty">No orders here for your lab.</p>}
+          {ordersPage.items.length === 0 && <EmptyState message="No orders here for your lab." />}
 
           {ordersPage.items.length > 0 && (
             <div>

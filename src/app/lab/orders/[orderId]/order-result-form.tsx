@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { useToast } from "@/components/ui/toast";
 import { uploadLabResult } from "@/app/actions/lab";
 
 type OrderResultFormProps = {
@@ -10,18 +11,15 @@ type OrderResultFormProps = {
 
 export function OrderResultForm({ orderId }: OrderResultFormProps) {
   const router = useRouter();
+  const showToast = useToast();
   const [isPending, startTransition] = useTransition();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [errorCode, setErrorCode] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorMsg(null);
-    setErrorCode(null);
     setFieldErrors({});
-    setSuccessMsg(null);
 
     const form = e.currentTarget;
     const formData = new FormData(form);
@@ -34,7 +32,6 @@ export function OrderResultForm({ orderId }: OrderResultFormProps) {
 
     if (file.size > 5 * 1024 * 1024) {
       setErrorMsg("The file is larger than 5 MB.");
-      setErrorCode("FILE_TOO_LARGE");
       return;
     }
 
@@ -42,12 +39,11 @@ export function OrderResultForm({ orderId }: OrderResultFormProps) {
       try {
         const res = await uploadLabResult(formData);
         if (res.ok) {
-          setSuccessMsg("Diagnostic result uploaded successfully. Order is now COMPLETED.");
+          showToast("Result uploaded. The order is complete.");
           form.reset();
           router.refresh();
         } else {
           setErrorMsg(res.error.message || "Failed to upload diagnostic result.");
-          setErrorCode(res.error.code || null);
           if (
             res.error.details &&
             typeof res.error.details === "object" &&
@@ -65,55 +61,25 @@ export function OrderResultForm({ orderId }: OrderResultFormProps) {
             err.message.toLowerCase().includes("body"))
         ) {
           setErrorMsg("The file is larger than 5 MB.");
-          setErrorCode("FILE_TOO_LARGE");
         } else {
           setErrorMsg("An unexpected error occurred while uploading. Please try again.");
-          setErrorCode("INTERNAL");
         }
       }
     });
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="form-fields form-narrow">
       {errorMsg && (
-        <div
-          className="p-4 rounded-md bg-red-50 border border-red-200 text-red-800"
-          role="alert"
-          data-testid="upload-error-alert"
-        >
-          <div className="font-semibold text-sm flex items-center gap-2">
-            <span>⚠</span>
-            <span>
-              {errorCode === "CONFLICT"
-                ? "Already Completed (409 Conflict)"
-                : errorCode
-                  ? `${errorCode} Error`
-                  : "Upload Failed"}
-            </span>
-          </div>
-          <p className="text-sm mt-1 text-red-700">{errorMsg}</p>
-        </div>
-      )}
-
-      {successMsg && (
-        <div
-          className="p-4 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800"
-          role="status"
-          data-testid="upload-success-alert"
-        >
-          <div className="font-semibold text-sm flex items-center gap-2">
-            <span>✓</span>
-            <span>Result Uploaded</span>
-          </div>
-          <p className="text-sm mt-1 text-emerald-700">{successMsg}</p>
-        </div>
+        <p className="error" role="alert" data-testid="upload-error-alert">
+          {errorMsg}
+        </p>
       )}
 
       <input type="hidden" name="orderId" value={orderId} />
 
-      <div>
-        <label htmlFor="file" className="block text-sm font-semibold text-gray-900 mb-1">
+      <div className="field">
+        <label htmlFor="file" className="label">
           Report file (PDF, PNG or JPEG, up to 5 MB)
         </label>
         <input
@@ -123,20 +89,17 @@ export function OrderResultForm({ orderId }: OrderResultFormProps) {
           accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
           required
           disabled={isPending}
-          className="block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-300 rounded p-2 bg-white"
+          className="input"
         />
-        <p className="text-xs text-gray-500 mt-1">
-          Supported file types: PDF, PNG, JPEG. Maximum size: 5 MB.
-        </p>
         {fieldErrors.file?.map((err, idx) => (
-          <p key={idx} className="text-xs text-red-600 mt-1">
+          <p key={idx} className="error">
             {err}
           </p>
         ))}
       </div>
 
-      <div>
-        <label htmlFor="summary" className="block text-sm font-semibold text-gray-900 mb-1">
+      <div className="field">
+        <label htmlFor="summary" className="label">
           Findings and summary
         </label>
         <textarea
@@ -146,14 +109,14 @@ export function OrderResultForm({ orderId }: OrderResultFormProps) {
           maxLength={2000}
           required
           disabled={isPending}
-          placeholder="Enter findings, quantitative results, or clinical summary (e.g. Fasting Blood Glucose: 98 mg/dL, HbA1c: 5.6% within normal limits)..."
-          className="block w-full rounded border border-slate-300 p-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          placeholder="For example HbA1c 5.6%, within normal limits"
+          className="input"
         />
-        <p className="text-xs text-gray-500 mt-1">
-          Provide a concise summary visible to the patient and authorized clinicians (max 2000 characters).
+        <p className="field-hint">
+          The patient and doctors with consent can read this (up to 2000 characters).
         </p>
         {fieldErrors.summary?.map((err, idx) => (
-          <p key={idx} className="text-xs text-red-600 mt-1">
+          <p key={idx} className="error">
             {err}
           </p>
         ))}
@@ -163,7 +126,7 @@ export function OrderResultForm({ orderId }: OrderResultFormProps) {
         <button
           type="submit"
           disabled={isPending}
-          className="btn btn-accent px-6 py-2"
+          className="btn btn-accent btn-large"
         >
           {isPending ? "Uploading…" : "Upload result and complete order"}
         </button>

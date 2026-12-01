@@ -1,3 +1,4 @@
+import { LoadingCards } from "@/components/ui/loading-cards";
 import { PageHead } from "@/components/ui/page-head";
 
 export default function DoctorLoading() {
@@ -6,9 +7,7 @@ export default function DoctorLoading() {
       <PageHead kicker="Doctor portal" title="Loading doctor portal…" />
 
       <div className="container dashboard">
-        <div className="card text-center py-12">
-          <p className="muted">Loading clinical actions and dashboard…</p>
-        </div>
+        <LoadingCards />
       </div>
     </main>
   );

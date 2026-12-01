@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageHead } from "@/components/ui/page-head";
+import { EmptyState } from "@/components/ui/empty-state";
 import { TopBar } from "@/components/ui/top-bar";
 import { formatIST } from "@/contracts/format";
 import type { AuditOutcome } from "@/contracts/shared";
@@ -157,7 +158,7 @@ export default async function AdminAuditPage(props: PageProps<"/admin/audit">) {
           </form>
 
           <div>
-            {result.items.length === 0 && <p className="empty">No entries match these filters.</p>}
+            {result.items.length === 0 && <EmptyState message="No entries match these filters." />}
             {result.items.length > 0 && (
               <div className="table-wrap">
                 <table className="table">

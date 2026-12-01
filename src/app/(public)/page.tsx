@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { Icon, type IconName } from "@/components/ui/icon";
 import { PublicNav } from "@/components/ui/public-nav";
 import { LanguageProvider } from "@/i18n/language-provider";
 import { T } from "@/i18n/t";
@@ -11,36 +13,71 @@ export const metadata: Metadata = {
   description: "See your health records from every participating hospital. Doctors see them only while you allow it.",
 };
 
-const ROLES = [
+type Benefit = {
+  icon: IconName;
+  title: string;
+  text: string;
+};
+
+const BENEFITS: Benefit[] = [
   {
+    icon: "records",
+    title: "One timeline",
+    text: "Visits, prescriptions and lab reports from every participating hospital, in date order.",
+  },
+  {
+    icon: "consent",
+    title: "Sharing you control",
+    text: "Choose which record types a doctor sees and for how many days, and revoke it at any time.",
+  },
+  {
+    icon: "eye",
+    title: "See who looked",
+    text: "Every look at your records is listed with the person and the time, even refused ones.",
+  },
+  {
+    icon: "upload",
+    title: "Add your old papers",
+    text: "Upload past reports and discharge summaries so they sit with the rest of your records.",
+  },
+  {
+    icon: "code",
+    title: "Medicines with a code",
+    text: "Show a pharmacy a 6-character code. It opens that one prescription and nothing else.",
+  },
+];
+
+type Role = {
+  icon: IconName;
+  title: string;
+  text: string;
+};
+
+const ROLES: Role[] = [
+  {
+    icon: "patient",
     title: "Patients",
     text: "See your records from every participating hospital, answer consent requests, and check who looked.",
-    href: "/login",
-    link: "Log in with ABHA",
   },
   {
+    icon: "doctor",
     title: "Doctors",
     text: "Find a patient by ABHA, ask for consent, and add visits, prescriptions and lab orders.",
-    href: "/staff/login",
-    link: "Doctor login",
   },
   {
+    icon: "pharmacy",
     title: "Pharmacies",
     text: "Dispense one prescription with its 6-character share code, without seeing any other record.",
-    href: "/staff/login",
-    link: "Pharmacy login",
   },
   {
+    icon: "lab",
     title: "Labs",
     text: "See the test orders sent to your lab and upload the results.",
-    href: "/staff/login",
-    link: "Lab login",
   },
   {
+    icon: "admin",
     title: "Administrators",
     text: "Verify staff accounts, manage institutions, and review every access decision.",
-    href: "/staff/login",
-    link: "Admin login",
   },
 ];
 
@@ -109,25 +146,18 @@ export default async function HomePage() {
                   looked.
                 </T>
               </p>
-              <Link className="btn btn-accent btn-large" href="/login">
-                <T>Log in with ABHA</T>
-              </Link>
-              <p className="hero-links">
-                <T>Work at a hospital, lab or pharmacy?</T>{" "}
-                <Link className="accent-link" href="/staff/login">
+              <div className="row">
+                <Link className="btn btn-accent btn-large" href="/login">
+                  <T>Log in with ABHA</T>
+                </Link>
+                <Link className="btn btn-secondary btn-large" href="/staff/login">
                   <T>Staff login</T>
                 </Link>
-                <span className="link-divider" aria-hidden="true">
-                  |
-                </span>
-                <Link className="accent-link" href="/staff/register">
-                  <T>Register as staff</T>
-                </Link>
-                <span className="link-divider" aria-hidden="true">
-                  |
-                </span>
-                <Link className="accent-link" href="/institutions">
-                  <T>Participating institutions</T>
+              </div>
+              <p className="tile-status">
+                <Link className="accent-link icon-link" href="/abha-address">
+                  <Icon name="address" size={20} />
+                  <T>Create your ABHA address</T>
                 </Link>
               </p>
             </div>
@@ -135,32 +165,59 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section id="roles" className="section">
+        <section id="benefits" className="band-navy section">
           <div className="container">
             <h2 className="section-title">
-              <T>Who uses the portal</T>
+              <T>What can you do with your ABHA?</T>
             </h2>
-            <div className="tiles">
-              {ROLES.map((role) => (
-                <Link key={role.title} href={role.href} className="tile">
-                  <span className="tile-title">
-                    <T>{role.title}</T>
-                  </span>
-                  <span className="muted">
-                    <T>{role.text}</T>
-                  </span>
-                  <span className="accent-link tile-status row">
-                    <T>{role.link}</T>
-                  </span>
-                </Link>
+            <ul className="benefits">
+              {BENEFITS.map((benefit) => (
+                <li key={benefit.title} className="benefit">
+                  <Icon name={benefit.icon} size={64} />
+                  <h3>
+                    <T>{benefit.title}</T>
+                  </h3>
+                  <p>
+                    <T>{benefit.text}</T>
+                  </p>
+                </li>
               ))}
+            </ul>
+          </div>
+        </section>
+
+        <section id="roles" className="section">
+          <div className="container roles-layout">
+            <Image className="roles-photo" src="/auth/staff.jpg" width={1280} height={1024} alt="" />
+            <div>
+              <h2 className="section-title">
+                <T>Who uses the portal</T>
+              </h2>
+              <ul className="roles-list">
+                {ROLES.map((role) => (
+                  <li key={role.title}>
+                    <Icon name={role.icon} />
+                    <div>
+                      <h3>
+                        <T>{role.title}</T>
+                      </h3>
+                      <p className="muted">
+                        <T>{role.text}</T>
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <Link className="btn btn-secondary" href="/staff/register">
+                <T>Register as staff</T>
+              </Link>
             </div>
           </div>
         </section>
 
-        <section id="how-it-works" className="band-navy section">
+        <section id="how-it-works" className="band section">
           <div className="container">
-            <h2 className="section-title">
+            <h2 className="section-title section-center">
               <T>How consent works</T>
             </h2>
             <p className="section-intro">
@@ -169,9 +226,9 @@ export default async function HomePage() {
                 an end date.
               </T>
             </p>
-            <ol className="step-cards">
+            <ol className="step-line">
               {STEPS.map((step) => (
-                <li key={step.title} className="step-card">
+                <li key={step.title}>
                   <h3>
                     <T>{step.title}</T>
                   </h3>
@@ -187,9 +244,6 @@ export default async function HomePage() {
         <section id="faq" className="section">
           <div className="container faq-layout">
             <div>
-              <p className="faq-kicker">
-                <T>Help</T>
-              </p>
               <h2 className="section-title">
                 <T>Frequently asked questions</T>
               </h2>

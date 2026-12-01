@@ -9,7 +9,7 @@ import { T } from "@/i18n/t";
 const DynamicFileViewer = dynamic(() => import("./file-viewer"), {
   ssr: false,
   loading: () => (
-    <div className="p-3 my-2 bg-slate-100 rounded text-center text-xs text-slate-600 animate-pulse border border-slate-200">
+    <div className="p-3 my-2 bg-(--panel) rounded-xl text-center text-sm muted animate-pulse border border-(--border)">
       <T>Loading document viewer…</T>
     </div>
   ),
@@ -34,7 +34,7 @@ export function FileViewerTrigger({
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          className="btn btn-secondary btn-small text-xs py-1 px-3"
+          className="btn btn-secondary btn-small text-sm py-1 px-3"
         >
           <T>{isOpen ? "Hide file" : buttonLabel}</T>
         </button>

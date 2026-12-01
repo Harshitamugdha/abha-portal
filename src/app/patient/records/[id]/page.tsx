@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { Icon } from "@/components/ui/icon";
 import { TopBar } from "@/components/ui/top-bar";
 import { RecordDetailView } from "@/components/ui/record-detail-view";
 import { getSession } from "@/server/auth/session";
 import { ApiError } from "@/server/http";
 import { getRecord } from "@/server/records/list";
+import { DeleteDocument } from "../delete-document";
 import { PATIENT_LINKS } from "../../patient-links";
 import { T } from "@/i18n/t";
 
@@ -45,13 +47,15 @@ export default async function PatientRecordDetailPage(props: PageProps) {
 
         <div className="container dashboard">
           <div className="mb-4">
-            <Link href="/patient/records" className="accent-link">
-              <T>← Back to health records</T>
+            <Link href="/patient/records" className="accent-link icon-link">
+              <Icon name="back" size={18} />
+              <T>Back to health records</T>
             </Link>
           </div>
 
           <div className="card space-y-6">
             <RecordDetailView record={record} />
+            <DeleteDocument record={record} goToList={true} />
           </div>
         </div>
       </main>

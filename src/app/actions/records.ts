@@ -2,10 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { DocumentUpload, type RecordDTO } from "@/contracts/records";
+import { DocumentDelete, DocumentUpload, type RecordDTO } from "@/contracts/records";
 import type { ActionResult } from "@/contracts/shared";
 import { requireSession } from "@/server/auth/session";
 import { actionError, handleActionError } from "@/server/http";
+import { deleteDocumentRecord } from "@/server/records/delete";
 import { detectMime, MAX_FILE_SIZE } from "@/server/records/storage";
 import { parseIstDate } from "@/server/records/params";
 import { createDocumentRecord } from "@/server/records/upload";
@@ -67,6 +68,21 @@ export async function uploadDocument(
     revalidatePath("/patient");
 
     return { ok: true, data: record };
+  } catch (error) {
+    return handleActionError(error);
+  }
+}
+
+export async function deleteDocument(input: unknown): Promise<ActionResult<{ recordId: string }>> {
+  try {
+    const user = await requireSession();
+    const parsed = DocumentDelete.safeParse(input);
+    if (!parsed.success) {
+      return actionError("VALIDATION_FAILED", "Choose a document to delete.", z.flattenError(parsed.error));
+    }
+
+    await deleteDocumentRecord(user, parsed.data.recordId);
+    return { ok: true, data: { recordId: parsed.data.recordId } };
   } catch (error) {
     return handleActionError(error);
   }

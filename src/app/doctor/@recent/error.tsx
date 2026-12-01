@@ -8,9 +8,9 @@ export default function RecentError({
   reset: () => void;
 }) {
   return (
-    <div className="card p-6 border border-red-200 bg-red-50 text-red-900" role="alert">
-      <h3 className="font-semibold text-base mb-1">Unable to load recent patients</h3>
-      <p className="text-sm text-red-700 mb-4">
+    <div className="alert-panel" role="alert">
+      <h2>Unable to load recent patients</h2>
+      <p className="mb-4">
         {error.message || "An unexpected error occurred while loading active patient consents."}
       </p>
       <button

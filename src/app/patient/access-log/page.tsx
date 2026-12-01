@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LabelledNav } from "@/components/ui/labelled-nav";
+import { EmptyState } from "@/components/ui/empty-state";
 import { TopBar } from "@/components/ui/top-bar";
 import { AccessLogQuery } from "@/contracts/audit";
 import { listMyAccessLog } from "@/server/audit/queries";
@@ -67,7 +68,7 @@ export default async function AccessLogPage(props: PageProps<"/patient/access-lo
             <T>Every time someone opens or asks for your records it is listed here, including attempts that were refused.</T>
           </p>
 
-          {log.items.length === 0 && <p className="empty"><T>Nobody has looked at your records yet.</T></p>}
+          {log.items.length === 0 && <EmptyState message="Nobody has looked at your records yet." />}
 
           {log.items.length > 0 && (
             <div>

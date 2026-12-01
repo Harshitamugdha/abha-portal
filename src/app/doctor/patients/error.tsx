@@ -21,7 +21,7 @@ export default function DoctorPatientsError({
       <div className="container dashboard">
         <div className="alert-panel" role="alert">
           <p className="error font-medium mb-2">Something went wrong while searching for the patient.</p>
-          <p className="text-sm text-gray-600 mb-4">
+          <p className="text-sm muted mb-4">
             {error.message || "Please try again in a few moments."}
           </p>
           <div className="row" style={{ gap: "10px" }}>

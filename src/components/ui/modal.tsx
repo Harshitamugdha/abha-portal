@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { Icon } from "@/components/ui/icon";
 import { useT } from "@/i18n/language-provider";
 
 export function isEscapeKey(event: { key: string }): boolean {
@@ -57,21 +58,19 @@ export function Modal({ children, title = "Record details", onClose }: ModalProp
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white rounded-lg shadow-2xl border border-slate-200 p-6 outline-none my-8"
+        className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white rounded-xl shadow-2xl border border-(--border) p-6 outline-none my-8"
       >
-        <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
-          <h2 id="modal-title" className="text-xl font-bold text-gray-900 truncate pr-4">
+        <div className="flex items-center justify-between pb-3 mb-4 border-b border-(--border)">
+          <h2 id="modal-title" className="text-xl font-bold truncate pr-4">
             {title}
           </h2>
           <button
             type="button"
             onClick={handleClose}
             aria-label={t("Close dialog")}
-            className="text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-full w-8 h-8 flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500"
+            className="modal-close"
           >
-            <span className="text-2xl leading-none font-bold select-none" aria-hidden="true">
-              &times;
-            </span>
+            <Icon name="close" size={22} />
           </button>
         </div>
 

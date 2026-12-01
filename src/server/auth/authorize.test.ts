@@ -95,6 +95,7 @@ const matrix: Row[] = [
   { action: "record:list", resource: ashaAllRecords, PATIENT: "ALLOW", DOCTOR: "ALLOW", PHARMACY: NF, LAB: NF, ADMIN: NF },
   { action: "record:create:self", resource: ashaPatient, PATIENT: "ALLOW", DOCTOR: FB, PHARMACY: FB, LAB: FB, ADMIN: FB },
   { action: "record:create:clinical", resource: ashaPatient, PATIENT: FB, DOCTOR: "ALLOW", PHARMACY: FB, LAB: FB, ADMIN: FB },
+  { action: "record:delete:self", resource: ashaDocument, PATIENT: "ALLOW", DOCTOR: FB, PHARMACY: FB, LAB: FB, ADMIN: FB },
   { action: "file:read", resource: ashaLabReportUploadedByLab, PATIENT: "ALLOW", DOCTOR: "ALLOW", PHARMACY: NF, LAB: "ALLOW", ADMIN: NF },
   { action: "consent:request", resource: ashaPatient, PATIENT: FB, DOCTOR: "ALLOW", PHARMACY: FB, LAB: FB, ADMIN: FB },
   { action: "consent:decide", resource: ashaConsent, PATIENT: "ALLOW", DOCTOR: FB, PHARMACY: FB, LAB: FB, ADMIN: FB },
@@ -107,6 +108,7 @@ const matrix: Row[] = [
   { action: "prescription:dispense", resource: asha7k, PATIENT: NF, DOCTOR: NF, PHARMACY: "ALLOW", LAB: NF, ADMIN: NF },
   { action: "institution:manage", resource: nothing, PATIENT: FB, DOCTOR: FB, PHARMACY: FB, LAB: FB, ADMIN: "ALLOW" },
   { action: "staff:verify", resource: nothing, PATIENT: FB, DOCTOR: FB, PHARMACY: FB, LAB: FB, ADMIN: "ALLOW" },
+  { action: "profile:manage:self", resource: ashaPatient, PATIENT: "ALLOW", DOCTOR: FB, PHARMACY: FB, LAB: FB, ADMIN: FB },
   { action: "audit:read:self", resource: ashaPatient, PATIENT: "ALLOW", DOCTOR: FB, PHARMACY: FB, LAB: FB, ADMIN: FB },
   { action: "audit:read:all", resource: nothing, PATIENT: FB, DOCTOR: FB, PHARMACY: FB, LAB: FB, ADMIN: "ALLOW" },
 ];
@@ -283,5 +285,38 @@ describe("caller mistakes fail closed", () => {
       code: "FORBIDDEN",
       reason: "BAD_RESOURCE",
     });
+  });
+});
+
+describe("record:delete:self", () => {
+  function tryDelete(user: SessionUser, changes: { patientId?: string; type?: "DOCUMENT" | "LAB_REPORT"; authorId?: string }) {
+    const resource: Resource = {
+      kind: "record",
+      record: {
+        id: "rec-1",
+        patientId: changes.patientId || "user-asha",
+        type: changes.type || "DOCUMENT",
+        authorId: changes.authorId || null,
+        institutionId: "inst-citygen",
+      },
+    };
+    return check(user, "record:delete:self", resource);
+  }
+
+  it("a patient can delete their own upload", () => {
+    expect(outcome(tryDelete(asha, {}))).toBe("ALLOW");
+  });
+
+  it("another patient's upload -> NOT_FOUND", () => {
+    expect(outcome(tryDelete(asha, { patientId: "user-rohan" }))).toBe(NF);
+  });
+
+  it("records the patient did not upload -> FORBIDDEN", () => {
+    expect(tryDelete(asha, { type: "LAB_REPORT" })).toMatchObject({ code: FB, reason: "NOT_UPLOADER" });
+    expect(tryDelete(asha, { authorId: "user-kavya" })).toMatchObject({ code: FB, reason: "NOT_UPLOADER" });
+  });
+
+  it("a doctor with consent still can't delete", () => {
+    expect(outcome(tryDelete(kavya, {}))).toBe(FB);
   });
 });

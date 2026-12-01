@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/icon";
 import { T } from "@/i18n/t";
 
 type FileViewerProps = {
@@ -16,7 +17,7 @@ export default function FileViewer({
   const fileUrl = `/api/v1/files/${encodeURIComponent(fileId)}`;
 
   return (
-    <div className="mt-3 p-3 bg-slate-50 border border-slate-300 rounded shadow-sm">
+    <div className="mt-3 p-3 bg-(--panel) border border-(--border) rounded-xl">
       <div
         className="row mb-2"
         style={{
@@ -27,29 +28,31 @@ export default function FileViewer({
         }}
       >
         <div className="row" style={{ gap: "6px", alignItems: "center" }}>
-          <span className="font-semibold text-xs text-slate-800">{title}</span>
+          <span className="font-semibold text-sm">{title}</span>
           <a
             href={fileUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs text-blue-700 hover:underline ml-1"
+            className="accent-link icon-link"
           >
-            <T>Open in new tab ↗</T>
+            <Icon name="external" size={18} />
+            <T>Open in new tab</T>
           </a>
         </div>
         {onClose && (
           <button
             type="button"
             onClick={onClose}
-            className="btn btn-secondary btn-small text-xs py-0.5 px-2"
+            className="btn btn-secondary btn-small"
           >
-            <T>✕ Close</T>
+            <Icon name="close" size={18} />
+            <T>Close</T>
           </button>
         )}
       </div>
 
       <div
-        className="w-full bg-white border border-slate-200 rounded overflow-hidden"
+        className="w-full bg-white border border-(--border) rounded overflow-hidden"
         style={{ height: "480px" }}
       >
         <iframe

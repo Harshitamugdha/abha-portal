@@ -5,10 +5,12 @@ import { writeAudit } from "@/server/audit/write";
 import { activeGrant } from "@/server/consent/engine";
 
 export type Action =
+  | "profile:manage:self"
   | "record:read"
   | "record:list"
   | "record:create:self"
   | "record:create:clinical"
+  | "record:delete:self"
   | "file:read"
   | "consent:request"
   | "consent:decide"
@@ -70,8 +72,11 @@ export function decide(user: SessionUser, action: Action, resource: Resource, gr
   if (action === "record:list") {
     return decideRecordList(user, resource, grant, now);
   }
-  if (action === "record:create:self" || action === "audit:read:self") {
+  if (action === "record:create:self" || action === "audit:read:self" || action === "profile:manage:self") {
     return decidePatientOwnData(user, resource);
+  }
+  if (action === "record:delete:self") {
+    return decideRecordDelete(user, resource);
   }
   if (action === "record:create:clinical" || action === "labOrder:create") {
     return decideClinicalWrite(user, resource, grant, now);
@@ -182,6 +187,22 @@ function decidePatientOwnData(user: SessionUser, resource: Resource): Decision {
   }
   if (resource.patientId !== user.id) {
     return deny("NOT_FOUND", "NOT_OWNER");
+  }
+  return allow("OWNER");
+}
+
+function decideRecordDelete(user: SessionUser, resource: Resource): Decision {
+  if (resource.kind !== "record") {
+    return deny("FORBIDDEN", "BAD_RESOURCE");
+  }
+  if (user.role !== "PATIENT") {
+    return deny("FORBIDDEN", "WRONG_ROLE");
+  }
+  if (resource.record.patientId !== user.id) {
+    return deny("NOT_FOUND", "NOT_OWNER");
+  }
+  if (resource.record.type !== "DOCUMENT" || resource.record.authorId !== null) {
+    return deny("FORBIDDEN", "NOT_UPLOADER");
   }
   return allow("OWNER");
 }

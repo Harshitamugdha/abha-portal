@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { approveConsent, denyConsent, revokeConsent } from "@/app/actions/consent";
+import { useToast } from "@/components/ui/toast";
 import type { ConsentDTO } from "@/contracts/consent";
 import type { ActionResult, RecordType } from "@/contracts/shared";
 import { T, When } from "@/i18n/t";
@@ -29,6 +30,7 @@ type Mode = "view" | "approve" | "revoke";
 
 export function ConsentCard({ consent }: { consent: ConsentDTO }) {
   const router = useRouter();
+  const showToast = useToast();
   const t = useT();
   const [mode, setMode] = useState<Mode>("view");
   const [ticked, setTicked] = useState<RecordType[]>(consent.scopes);
@@ -43,7 +45,7 @@ export function ConsentCard({ consent }: { consent: ConsentDTO }) {
     }
   }
 
-  async function send(action: () => Promise<ActionResult<ConsentDTO>>, nextTab: string) {
+  async function send(action: () => Promise<ActionResult<ConsentDTO>>, nextTab: string, message: string) {
     setBusy(true);
     setError("");
     try {
@@ -53,6 +55,7 @@ export function ConsentCard({ consent }: { consent: ConsentDTO }) {
         return;
       }
       setMode("view");
+      showToast(message, { doctor: consent.doctorName });
       router.push("/patient/consents?tab=" + nextTab);
       router.refresh();
     } catch {
@@ -63,15 +66,15 @@ export function ConsentCard({ consent }: { consent: ConsentDTO }) {
   }
 
   function approve() {
-    send(() => approveConsent({ consentId: consent.id, scopes: ticked }), "active");
+    send(() => approveConsent({ consentId: consent.id, scopes: ticked }), "active", "{doctor} can now see the records you chose.");
   }
 
   function deny() {
-    send(() => denyConsent({ consentId: consent.id }), "past");
+    send(() => denyConsent({ consentId: consent.id }), "past", "You denied the request from {doctor}.");
   }
 
   function revoke() {
-    send(() => revokeConsent({ consentId: consent.id }), "past");
+    send(() => revokeConsent({ consentId: consent.id }), "past", "{doctor} can no longer see your records.");
   }
 
   const scopeLabels: string[] = [];

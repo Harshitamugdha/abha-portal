@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
-import { Noto_Sans } from "next/font/google";
+import { Noto_Sans, Open_Sans } from "next/font/google";
 import { SiteFooter } from "@/components/ui/site-footer";
 import { SiteHeader } from "@/components/ui/site-header";
+import { ToastProvider } from "@/components/ui/toast";
 import "./globals.css";
+
+const openSans = Open_Sans({
+  variable: "--font-english",
+  subsets: ["latin"],
+  axes: ["wdth"],
+});
 
 const notoSans = Noto_Sans({
   variable: "--font-noto",
@@ -17,13 +24,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${notoSans.variable} h-full antialiased`}>
+    <html lang="en" className={`${openSans.variable} ${notoSans.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <SiteHeader />
-        <div id="content" className="flex flex-col flex-1" tabIndex={-1}>
-          {children}
-        </div>
-        <SiteFooter />
+        <ToastProvider>
+          <SiteHeader />
+          <div id="content" className="flex flex-col flex-1" tabIndex={-1}>
+            {children}
+          </div>
+          <SiteFooter />
+        </ToastProvider>
       </body>
     </html>
   );

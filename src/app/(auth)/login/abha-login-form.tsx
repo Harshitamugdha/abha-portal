@@ -3,8 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useToast } from "@/components/ui/toast";
 import { T } from "@/i18n/t";
 import { useT } from "@/i18n/language-provider";
+import { pageAfterLogin, type NextPage } from "./next-page";
 
 const NETWORK_ERROR = "Could not reach the server. Check your connection and try again.";
 
@@ -25,53 +27,111 @@ const METHODS = {
 
 type Method = "number" | "address";
 
-export function AbhaLoginForm() {
+type AbhaLoginFormProps = {
+  next: NextPage;
+  newAddress: string;
+};
+
+export function AbhaLoginForm({ next, newAddress }: AbhaLoginFormProps) {
   const router = useRouter();
+  const showToast = useToast();
   const t = useT();
-  const [method, setMethod] = useState<Method>("number");
-  const [abha, setAbha] = useState("");
+  const [method, setMethod] = useState<Method>(newAddress ? "address" : "number");
+  const [abha, setAbha] = useState(newAddress);
+  const [useOtp, setUseOtp] = useState(false);
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [sending, setSending] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   const current = METHODS[method];
+
+  let buttonLabel = t("Log in");
+  if (busy) {
+    buttonLabel = t("Logging in…");
+  }
+  if (useOtp) {
+    buttonLabel = t("Send OTP");
+    if (busy) {
+      buttonLabel = t("Sending OTP…");
+    }
+  }
+
+  let switchLabel = t("Log in with OTP instead");
+  if (useOtp) {
+    switchLabel = t("Log in with password instead");
+  }
 
   function chooseMethod(next: Method) {
     setMethod(next);
     setAbha("");
+    setPassword("");
+    setError("");
+  }
+
+  function switchOtpAndPassword() {
+    setUseOtp(!useOtp);
+    setPassword("");
     setError("");
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    setSending(true);
-
+    setBusy(true);
     try {
-      const response = await fetch("/api/v1/auth/abha/otp", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ abha: abha }),
-      });
-      const body = await response.json();
-
-      if (!response.ok) {
-        setError(body.error.message);
-        return;
+      if (useOtp) {
+        await sendOtp();
+      } else {
+        await logInWithPassword();
       }
-
-      const params = new URLSearchParams();
-      params.set("txn", body.txnId);
-      params.set("mobile", body.maskedMobile);
-      params.set("abha", abha);
-      if (body.devOtp) {
-        params.set("dev", body.devOtp);
-      }
-      router.push("/login/otp?" + params.toString());
     } catch {
       setError(NETWORK_ERROR);
     } finally {
-      setSending(false);
+      setBusy(false);
     }
+  }
+
+  async function logInWithPassword() {
+    const response = await fetch("/api/v1/auth/abha/password", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ abha: abha, password: password }),
+    });
+    const body = await response.json();
+
+    if (!response.ok) {
+      setError(body.error.message);
+      return;
+    }
+    showToast("You are logged in.");
+    router.push(pageAfterLogin(next));
+    router.refresh();
+  }
+
+  async function sendOtp() {
+    const response = await fetch("/api/v1/auth/abha/otp", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ abha: abha }),
+    });
+    const body = await response.json();
+
+    if (!response.ok) {
+      setError(body.error.message);
+      return;
+    }
+
+    const params = new URLSearchParams();
+    params.set("txn", body.txnId);
+    params.set("mobile", body.maskedMobile);
+    params.set("abha", abha);
+    if (next) {
+      params.set("next", next);
+    }
+    if (body.devOtp) {
+      params.set("dev", body.devOtp);
+    }
+    router.push("/login/otp?" + params.toString());
   }
 
   return (
@@ -109,6 +169,20 @@ export function AbhaLoginForm() {
           />
         </label>
 
+        {!useOtp && (
+          <label className="label">
+            {t("Password")}
+            <input
+              className="input input-wide"
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              autoComplete="current-password"
+              required
+            />
+          </label>
+        )}
+
         {error && (
           <p className="error" role="alert">
             {t(error)}
@@ -116,12 +190,22 @@ export function AbhaLoginForm() {
         )}
 
         <div className="form-actions">
-          <button className="btn btn-accent btn-large" type="submit" disabled={sending}>
-            {sending ? t("Sending OTP…") : t("Send OTP")}
+          <button className="btn btn-secondary btn-large" type="button" disabled={busy} onClick={switchOtpAndPassword}>
+            {switchLabel}
+          </button>
+          <button className="btn btn-accent btn-large" type="submit" disabled={busy}>
+            {buttonLabel}
           </button>
         </div>
 
         <p className="form-footer">
+          <T>New here?</T>{" "}
+          <Link className="accent-link" href="/abha-address">
+            <T>Create your ABHA address</T>
+          </Link>
+          <span className="link-divider" aria-hidden="true">
+            |
+          </span>
           <T>Doctor, lab, pharmacy or admin?</T>{" "}
           <Link className="accent-link" href="/staff/login">
             <T>Staff login</T>

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import type { RecordDTO } from "@/contracts/records";
 import { Badge } from "./badge";
@@ -9,10 +10,12 @@ export function RecordCard({
   record,
   href,
   showInstitution = true,
+  children,
 }: {
   record: RecordDTO;
   href?: string | null;
   showInstitution?: boolean;
+  children?: ReactNode;
 }) {
   const isPrescription = record.type === "PRESCRIPTION" && record.prescription;
 
@@ -22,12 +25,12 @@ export function RecordCard({
         <span className="row" style={{ gap: "8px" }}>
           <Badge><T>{RECORD_TYPE_LABELS[record.type]}</T></Badge>
           {showInstitution && (
-            <span className="text-xs font-medium px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200">
+            <span className="badge badge-grey">
               {record.institutionName}
             </span>
           )}
         </span>
-        <span className="text-xs text-gray-500"><When value={record.occurredAt} /></span>
+        <span className="text-sm muted"><When value={record.occurredAt} /></span>
       </div>
 
       <h3 className="font-semibold text-base mb-1">
@@ -41,16 +44,16 @@ export function RecordCard({
       </h3>
 
       {record.authorName && (
-        <p className="text-xs text-gray-600 mb-2">
+        <p className="text-sm muted mb-2">
           <T>By</T> <span className="font-medium">{record.authorName}</span>
         </p>
       )}
 
-      {record.summary && <p className="text-sm text-gray-700 mb-2">{record.summary}</p>}
+      {record.summary && <p className="text-sm mb-2">{record.summary}</p>}
 
       {isPrescription && record.prescription && (
-        <div className="mt-2 pt-2 border-t border-gray-100 text-xs text-gray-600">
-          <p className="font-medium text-gray-700 mb-1">
+        <div className="mt-2 pt-2 border-t border-(--border) text-sm muted">
+          <p className="font-medium mb-1">
             <T values={{ count: record.prescription.items.length }}>{"Prescription (medicines: {count})"}</T>
           </p>
           <ul className="list-disc list-inside space-y-0.5 mb-2">
@@ -60,13 +63,14 @@ export function RecordCard({
               </li>
             ))}
           </ul>
-          <p className="font-mono text-xs bg-gray-50 p-1 rounded inline-block">
-            <T>Share code</T>: <span className="font-semibold text-teal-900">{record.prescription.shareCode}</span>
+          <p>
+            <T>Share code</T>: <span className="code">{record.prescription.shareCode}</span>
           </p>
         </div>
       )}
 
       <FileViewerTrigger record={record} buttonLabel="View file" />
+      {children}
     </article>
   );
 }

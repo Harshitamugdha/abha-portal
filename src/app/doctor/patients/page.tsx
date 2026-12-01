@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Icon } from "@/components/ui/icon";
 import { PageHead } from "@/components/ui/page-head";
 import { TopBar } from "@/components/ui/top-bar";
 import type { PatientLookupDTO } from "@/contracts/clinical";
@@ -71,7 +72,7 @@ export default async function DoctorPatientsSearchPage(props: PageProps) {
                 <label className="label">
                   ABHA number or ABHA address
                   <span className="field-hint">
-                    Enter 14-digit number (e.g. 91-1000-0000-0001) or address (e.g. asha.verma@abdm)
+                    Enter a 14-digit number (e.g. 91-1000-0000-0001) or address (e.g. asha.verma@abdm)
                   </span>
                   <input
                     name="abha"
@@ -83,15 +84,15 @@ export default async function DoctorPatientsSearchPage(props: PageProps) {
                     className="input"
                   />
                 </label>
-                <div className="form-actions row" style={{ gap: "10px", alignItems: "center" }}>
-                  <button type="submit" className="btn btn-accent btn-large">
-                    Search patient
-                  </button>
+                <div className="form-actions">
                   {rawAbha && (
                     <Link href="/doctor/patients" className="btn btn-secondary">
                       Clear search
                     </Link>
                   )}
+                  <button type="submit" className="btn btn-accent btn-large">
+                    Search patient
+                  </button>
                 </div>
               </form>
 
@@ -104,12 +105,12 @@ export default async function DoctorPatientsSearchPage(props: PageProps) {
                       ? "Patient not found"
                       : "Search error"}
                   </p>
-                  <p className="text-sm text-gray-600">{searchError.message}</p>
+                  <p className="text-sm muted">{searchError.message}</p>
                 </div>
               )}
 
               {patient && (
-                <div className="card mt-6" style={{ borderLeft: "4px solid #0066cc" }}>
+                <div className="card mt-6">
                   <div
                     className="row"
                     style={{
@@ -133,7 +134,8 @@ export default async function DoctorPatientsSearchPage(props: PageProps) {
                         href={`/doctor/patients/${patient.patientId}`}
                         className="btn btn-accent btn-large"
                       >
-                        Open patient record ↗
+                        Open patient record
+                        <Icon name="next" size={20} />
                       </Link>
                     </div>
                   </div>

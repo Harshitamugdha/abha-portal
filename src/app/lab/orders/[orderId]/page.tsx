@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { formatIST } from "@/contracts/format";
+import { Icon } from "@/components/ui/icon";
 import { PageHead } from "@/components/ui/page-head";
 import { TopBar } from "@/components/ui/top-bar";
 import { getSession } from "@/server/auth/session";
@@ -67,7 +68,8 @@ export default async function LabOrderDetailPage({ params }: PageProps) {
         <PageHead kicker="Lab order" title={"Tests for " + order.patient.name} />
 
         <div className="container dashboard">
-          <Link href="/lab" className="accent-link">
+          <Link href="/lab" className="accent-link icon-link">
+            <Icon name="back" size={18} />
             Back to lab orders
           </Link>
 

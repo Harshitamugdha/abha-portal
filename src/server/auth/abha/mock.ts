@@ -18,6 +18,7 @@ export type AbhaDirectoryEntry = {
   email: string | null;
   dob: Date;
   gender: string;
+  usesPassword: boolean;
 };
 
 export type FindInDirectory = (input: AbhaInput) => Promise<AbhaDirectoryEntry | null>;
@@ -66,6 +67,11 @@ export class MockAbhaProvider implements AbhaProvider {
     }
 
     const person = await this.parts.findInDirectory(input);
+
+    const canEmail = person !== null && person.email !== null && this.parts.sender.isConfigured();
+    if (person && person.usesPassword && !canEmail) {
+      throw new ApiError("VALIDATION_FAILED", "We can't send an OTP for this ABHA. Log in with your password.");
+    }
 
     let abhaNumber = null;
     let mobileLast4 = fakeLast4(input.value);
