@@ -6,6 +6,11 @@ export type InstitutionGroupData = {
   records: RecordDTO[];
 };
 
+/**
+ * Groups records by `institutionId` into an array of institution objects,
+ * each containing its ID, name, and records. Records are ordered newest
+ * first within each group, and the institution groups alphabetically by name.
+ */
 export function groupRecordsByInstitution(records: RecordDTO[]): InstitutionGroupData[] {
   const map = new Map<string, InstitutionGroupData>();
 
