@@ -226,6 +226,7 @@ type Resource =
   | { kind: 'patient'; patientId: string }
   | { kind: 'labOrder'; order: LabOrder }
   | { kind: 'prescription'; prescription: Prescription & { patientId: string } }
+  | { kind: 'staff'; userId: string }                                    // staff:verify on one person
   | { kind: 'none' };
 
 type Decision =
@@ -273,7 +274,8 @@ is treating them). The record written is then readable by the doctor as author (
   `consent:request`, `patient:lookup`, `audit:read:self`, `profile:manage:self` and `consent:list` take
   `{ kind: 'patient', patientId }`; `file:read` takes the owning `record`; `record:delete:self` takes the `record`; `labOrder:list:lab` takes
   `{ kind: 'none' }` for the list and `{ kind: 'labOrder', order }` to open one order (so the patient's log shows it);
-  `institution:manage`, `staff:verify`, `audit:read:all` take `{ kind: 'none' }`. A wrong kind is denied
+  `staff:verify` takes `{ kind: 'none' }` for the list and `{ kind: 'staff', userId }` to approve one person;
+  `institution:manage`, `audit:read:all` take `{ kind: 'none' }`. A wrong kind is denied
   (`FORBIDDEN`, reason `BAD_RESOURCE`).
 - **Audit reasons:** `OWNER`, `ROLE`, `AUTHOR`, `CONSENT`, `NO_ACTIVE_CONSENT`, `SCOPE_EXCLUDED`,
   `NOT_OWNER`, `WRONG_ROLE`, `UNVERIFIED`, `BAD_RESOURCE`, `NOT_UPLOADER`.
@@ -294,11 +296,11 @@ Every entry point calls a data function in `src/server/<domain>/`, which calls `
 |---|---|---|
 | Route Handler POST | `/auth/abha/otp` | `AbhaOtpRequest { abha }` (number or address) → `{ txnId, maskedMobile, devOtp? }` (`devOtp` only in development) |
 | Route Handler POST | `/auth/abha/verify` | `AbhaVerifyRequest { txnId, otp }` → sets cookie; `{ user: SessionUser }` |
-| Server Action | `registerPatient` | `PatientRegisterRequest { fullName, dob, gender: F\|M\|O, mobile (10 digits, only last 4 kept), email?, password (8+) }` → `MyAbhaDTO`. Creates a PATIENT with a generated ABHA address (name + 4 digits) and mock ABHA number; doesn't log in. Public (no session) |
+| Server Action | `registerPatient` | `PatientRegisterRequest { fullName, dob, gender: F\|M\|O, mobile (10 digits, only last 4 kept), email?, password (8+, at most 72 bytes) }` → `MyAbhaDTO`. Creates a PATIENT with a generated ABHA address (name + 4 digits) and mock ABHA number; doesn't log in. Public (no session) |
 | Route Handler POST | `/auth/abha/password` | `AbhaPasswordLoginRequest { abha (number or address), password }` → sets cookie; `{ user }`. Same `UNAUTHENTICATED` error for every wrong combination. Accounts with a password get an OTP only by email; with no email `/auth/abha/otp` → `VALIDATION_FAILED` |
 | Server Action | `createAbhaAddress` | `AbhaAddressCreate { name }` (8 to 18 characters: letters, digits, single `.` or `_` in the middle; lowercased) → `MyAbhaDTO { abhaNumber, abhaAddress }`. Replaces the patient's own address with `name@abdm`. `CONFLICT` if taken or unchanged |
 | Data function | `getMyAbha(user)` | → `MyAbhaDTO`. Used by `/abha-address` |
-| Server Action | `registerStaff` | `StaffRegisterRequest { name, email, password (8+ chars), role: DOCTOR\|PHARMACY\|LAB, institutionId, hprId? (required for DOCTOR) }` → `{ userId }`. Creates an **unverified** user + membership; doesn't log in. `CONFLICT` if the email is taken; `VALIDATION_FAILED` if the institution type doesn't match the role. Public (no session) |
+| Server Action | `registerStaff` | `StaffRegisterRequest { name, email, password (8+ chars, at most 72 bytes), role: DOCTOR\|PHARMACY\|LAB, institutionId, hprId? (required for DOCTOR) }` → `{ userId }`. Creates an **unverified** user + membership; doesn't log in. `CONFLICT` if the email is taken; `VALIDATION_FAILED` if the institution type doesn't match the role. Public (no session) |
 | Route Handler POST | `/auth/staff/login` | `StaffLoginRequest { email, password }` → sets cookie; `{ user, redirectTo }` (`/doctor`, `/lab`, `/pharmacy` or `/admin`) |
 | Route Handler POST | `/auth/logout` | → `204`, cookie cleared |
 | Route Handler GET | `/auth/me` | → `{ user: SessionUser }` |
@@ -328,6 +330,7 @@ otherwise `CONFLICT`.
 |---|---|---|
 | Route Handler GET | `/patients/:patientId/records?type=&institutionId=&from=&to=&page=` | → `Page<RecordDTO>`. Doctor: consented scopes only; **no active consent → `403 CONSENT_REQUIRED`** |
 | Route Handler GET | `/records/:id` | → `RecordDTO` (+ `prescription` when type is PRESCRIPTION) |
+| Data function | `listRecordsIWrote(user, patientId, { page })` | → `Page<RecordDTO>`: the doctor's own records for a patient, with or without consent (D5); one `record:read` per record. Used by `/doctor/patients/:id/my-records` |
 | Data function | `listPatientRecords`, `getRecord` | Same shapes, called directly by the patient's Server Components |
 | Server Action | `deleteDocument` | `DocumentDelete { recordId }` → `{ recordId }`. Deletes the record, its `FileObject` and its `StoredFile` together. Only a `DOCUMENT` with `authorId` null owned by the patient; anything else of theirs → `FORBIDDEN`. Audit rows stay |
 | Server Action | `uploadDocument` | `FormData`: `file` + `DocumentUpload { title, occurredAt, institutionId }` → `RecordDTO` |
@@ -366,7 +369,7 @@ summary|null, occurredAt, fileId|null, createdAt, prescription?: PrescriptionDet
 | Server Action | `verifyStaff` | `{ userId }` → `StaffDTO` |
 | Data function | `queryAudit(user, { patientId?, actorId?, outcome?, from?, to?, page })` | → `Page<AuditEntryDTO>`: ids, roles, actions, outcomes; **no clinical content** |
 | Data function | `listInstitutions(user)` | → `InstitutionDTO[]` |
-| Server Action | `createInstitution` / `updateInstitution` | `InstitutionCreate { name, type, city }` / `{ id, …InstitutionCreate }` → `InstitutionDTO` |
+| Server Action | `createInstitution` / `updateInstitution` | `InstitutionCreate { name, type, city }` / `{ id, …InstitutionCreate }` → `InstitutionDTO`. Blank name or city → `VALIDATION_FAILED`; same name, type and city, or a type change while in use → `CONFLICT` |
 | Route Handler GET | `/health` | Edge runtime → `{ ok: true, at }`. No Prisma |
 
 ---

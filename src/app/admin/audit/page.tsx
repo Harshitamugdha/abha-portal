@@ -192,7 +192,11 @@ export default async function AdminAuditPage(props: PageProps<"/admin/audit">) {
                         <td>
                           <code>{entry.action}</code>
                         </td>
-                        <td>{entry.resourceType}</td>
+                        <td>
+                          {entry.resourceType}
+                          <br />
+                          <code>{entry.resourceId}</code>
+                        </td>
                         <td>{entry.patientId ? <code>{entry.patientId}</code> : <span className="muted">None</span>}</td>
                         <td>{entry.reason || <span className="muted">None</span>}</td>
                       </tr>

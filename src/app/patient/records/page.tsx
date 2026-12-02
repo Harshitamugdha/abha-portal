@@ -9,16 +9,9 @@ import { TopBar } from "@/components/ui/top-bar";
 import { RecordType } from "@/contracts/shared";
 import { getSession } from "@/server/auth/session";
 import { listPatientInstitutions, listPatientRecords } from "@/server/records/list";
+import { endOfDayIST, startOfDayIST } from "@/server/records/params";
 import { PATIENT_LINKS } from "../patient-links";
 import { T } from "@/i18n/t";
-
-function toIsoDate(dateStr?: string, endOfDay = false): string | undefined {
-  if (!dateStr) return undefined;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
-    return endOfDay ? `${dateStr}T23:59:59.999Z` : `${dateStr}T00:00:00.000Z`;
-  }
-  return dateStr;
-}
 
 type PageProps = {
   searchParams: Promise<{
@@ -44,8 +37,8 @@ export default async function PatientRecordsPage(props: PageProps) {
   };
   if (searchParams.type) queryInput.type = searchParams.type;
   if (searchParams.institutionId) queryInput.institutionId = searchParams.institutionId;
-  if (searchParams.from) queryInput.from = toIsoDate(searchParams.from, false);
-  if (searchParams.to) queryInput.to = toIsoDate(searchParams.to, true);
+  if (searchParams.from) queryInput.from = startOfDayIST(searchParams.from);
+  if (searchParams.to) queryInput.to = endOfDayIST(searchParams.to);
 
   const [data, institutions] = await Promise.all([
     listPatientRecords(user, queryInput),

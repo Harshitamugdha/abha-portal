@@ -14,6 +14,8 @@ import { authorize } from "@/server/auth/authorize";
 import { db } from "@/server/db";
 import { ApiError } from "@/server/http";
 
+const STAFF_ROLES: Role[] = ["DOCTOR", "PHARMACY", "LAB"];
+
 export async function listStaff(
   user: SessionUser,
   rawQuery?: Partial<z.input<typeof ListStaffQuery>>,
@@ -28,9 +30,8 @@ export async function listStaff(
   const pageSize = query.pageSize;
   const skip = (page - 1) * pageSize;
 
-  const staffRoles: Role[] = ["DOCTOR", "PHARMACY", "LAB"];
   const where: { role: { in: Role[] }; verified?: boolean } = {
-    role: { in: staffRoles },
+    role: { in: STAFF_ROLES },
   };
   if (query.verified !== undefined) {
     where.verified = query.verified;
@@ -72,7 +73,7 @@ export async function listStaff(
 }
 
 export async function verifyStaff(user: SessionUser, userId: string): Promise<StaffDTO> {
-  const decision = await authorize(user, "staff:verify", { kind: "none" });
+  const decision = await authorize(user, "staff:verify", { kind: "staff", userId: userId });
   if (!decision.allowed) {
     throw new ApiError(decision.code, "Admin access required");
   }
@@ -88,7 +89,7 @@ export async function verifyStaff(user: SessionUser, userId: string): Promise<St
     },
   });
 
-  if (!existing) {
+  if (!existing || !STAFF_ROLES.includes(existing.role)) {
     throw new ApiError("NOT_FOUND", "Staff member not found");
   }
 
@@ -206,10 +207,32 @@ export async function listInstitutions(user: SessionUser): Promise<InstitutionDT
   }));
 }
 
+async function findSameInstitution(input: InstitutionCreate) {
+  return db.institution.findFirst({
+    where: {
+      type: input.type,
+      name: { equals: input.name, mode: "insensitive" },
+      city: { equals: input.city, mode: "insensitive" },
+    },
+  });
+}
+
+async function isInUse(institutionId: string) {
+  const members = await db.membership.count({ where: { institutionId: institutionId } });
+  const records = await db.healthRecord.count({ where: { institutionId: institutionId } });
+  const labOrders = await db.labOrder.count({ where: { labInstitutionId: institutionId } });
+  return members + records + labOrders > 0;
+}
+
 export async function createInstitution(user: SessionUser, input: InstitutionCreate): Promise<InstitutionDTO> {
   const decision = await authorize(user, "institution:manage", { kind: "none" });
   if (!decision.allowed) {
     throw new ApiError(decision.code, "Admin access required");
+  }
+
+  const same = await findSameInstitution(input);
+  if (same) {
+    throw new ApiError("CONFLICT", "An institution with this name, type and city already exists.");
   }
 
   const slug = input.name
@@ -248,6 +271,18 @@ export async function updateInstitution(user: SessionUser, input: InstitutionUpd
 
   if (!existing) {
     throw new ApiError("NOT_FOUND", "Institution not found");
+  }
+
+  const same = await findSameInstitution(input);
+  if (same && same.id !== input.id) {
+    throw new ApiError("CONFLICT", "An institution with this name, type and city already exists.");
+  }
+
+  if (input.type !== existing.type) {
+    const inUse = await isInUse(input.id);
+    if (inUse) {
+      throw new ApiError("CONFLICT", "You can't change the type: this institution already has staff, records or lab orders.");
+    }
   }
 
   const updated = await db.institution.update({

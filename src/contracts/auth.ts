@@ -56,6 +56,16 @@ export type MyAbhaDTO = z.infer<typeof MyAbhaDTO>;
 export const Gender = z.enum(["F", "M", "O"]);
 export type Gender = z.infer<typeof Gender>;
 
+function fitsInBcrypt(password: string) {
+  const bytes = new TextEncoder().encode(password);
+  return bytes.length <= 72;
+}
+
+const NewPassword = z
+  .string()
+  .min(8, "Use at least 8 characters")
+  .refine(fitsInBcrypt, "Use at most 72 characters");
+
 function isPastDate(value: string) {
   return new Date(value) < new Date();
 }
@@ -66,7 +76,7 @@ export const PatientRegisterRequest = z.object({
   gender: Gender,
   mobile: z.string().regex(/^\d{10}$/, "Enter a 10-digit mobile number"),
   email: z.email("Enter a valid email address").max(200).optional(),
-  password: z.string().min(8, "Use at least 8 characters").max(72),
+  password: NewPassword,
 });
 export type PatientRegisterRequest = z.infer<typeof PatientRegisterRequest>;
 
@@ -102,7 +112,7 @@ export const StaffRegisterRequest = z
   .object({
     name: z.string().trim().min(2).max(100),
     email: z.email().max(200),
-    password: z.string().min(8, "Use at least 8 characters").max(200),
+    password: NewPassword,
     role: RegistrableRole,
     institutionId: z.string().min(1),
     hprId: z.string().trim().max(40).optional(),

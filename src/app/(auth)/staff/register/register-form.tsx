@@ -168,6 +168,7 @@ export function RegisterForm({ institutions }: { institutions: Institution[] }) 
             onChange={(event) => setPassword(event.target.value)}
             autoComplete="new-password"
             minLength={8}
+            maxLength={72}
             required
           />
         </label>

@@ -164,6 +164,12 @@ export function PatientViewer({
               <Icon name="add" size={18} />
               Order lab test
             </Link>
+            <Link
+              href={`/doctor/patients/${encodeURIComponent(patientId)}/my-records`}
+              className="btn btn-secondary btn-small"
+            >
+              Records you wrote
+            </Link>
             {!isConsentActive && (
               <Link
                 href={`/doctor/patients/${encodeURIComponent(patientId)}/request-consent`}

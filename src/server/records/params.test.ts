@@ -65,8 +65,8 @@ describe("parseRecordListParams helper", () => {
     const query = parseRecordListParams("user-asha", sp);
     expect(query.patientId).toBe("user-asha");
     expect(query.institutionId).toBe("inst-citygen");
-    expect(query.from).toBe("2026-09-01T00:00:00.000Z");
-    expect(query.to).toBe("2026-09-30T23:59:59.999Z");
+    expect(query.from).toBe("2026-08-31T18:30:00.000Z");
+    expect(query.to).toBe("2026-09-30T18:29:59.999Z");
     expect(query.page).toBe(2);
     expect(query.pageSize).toBe(10);
   });

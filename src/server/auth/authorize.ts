@@ -33,6 +33,7 @@ export type Resource =
   | { kind: "patient"; patientId: string }
   | { kind: "labOrder"; order: LabOrder }
   | { kind: "prescription"; prescription: Prescription & { patientId: string } }
+  | { kind: "staff"; userId: string }
   | { kind: "none" };
 
 type DenyCode = "FORBIDDEN" | "CONSENT_REQUIRED" | "NOT_FOUND" | "STAFF_UNVERIFIED";
@@ -329,6 +330,9 @@ function describeResource(resource: Resource): ResourceInfo {
   }
   if (resource.kind === "prescription") {
     return { resourceType: "Prescription", resourceId: resource.prescription.recordId, patientId: resource.prescription.patientId };
+  }
+  if (resource.kind === "staff") {
+    return { resourceType: "User", resourceId: resource.userId, patientId: null };
   }
   return { resourceType: "None", resourceId: null, patientId: null };
 }

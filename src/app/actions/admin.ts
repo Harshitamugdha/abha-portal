@@ -41,6 +41,8 @@ export async function createInstitution(input: unknown): Promise<ActionResult<In
     }
     const inst = await createInst(user, parsed.data);
     revalidatePath("/admin/institutions");
+    revalidatePath("/institutions");
+    revalidatePath("/institutions/[id]", "page");
     return { ok: true, data: inst };
   } catch (error) {
     return handleActionError(error);
@@ -56,6 +58,8 @@ export async function updateInstitution(input: unknown): Promise<ActionResult<In
     }
     const inst = await updateInst(user, parsed.data);
     revalidatePath("/admin/institutions");
+    revalidatePath("/institutions");
+    revalidatePath("/institutions/[id]", "page");
     return { ok: true, data: inst };
   } catch (error) {
     return handleActionError(error);

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { formatIST } from "@/contracts/format";
+import type { LabOrderStatus } from "@/contracts/shared";
 import { Icon } from "@/components/ui/icon";
 import { PageHead } from "@/components/ui/page-head";
 import { TopBar } from "@/components/ui/top-bar";
@@ -10,6 +11,18 @@ import { getLabOrder } from "@/server/lab/get";
 import { OrderResultForm } from "./order-result-form";
 
 const LAB_LINKS = [{ href: "/lab", label: "Lab orders" }];
+
+const STATUS_LABELS: Record<LabOrderStatus, string> = {
+  PENDING: "Waiting for result",
+  COMPLETED: "Completed",
+  CANCELLED: "Cancelled",
+};
+
+const STATUS_BADGES: Record<LabOrderStatus, string> = {
+  PENDING: "badge-amber",
+  COMPLETED: "badge-green",
+  CANCELLED: "badge-grey",
+};
 
 type PageProps = {
   params: Promise<{ orderId: string }>;
@@ -60,9 +73,7 @@ export default async function LabOrderDetailPage({ params }: PageProps) {
             <dl className="summary">
               <dt>Status</dt>
               <dd>
-                <span className={isCompleted ? "badge badge-green" : "badge badge-amber"}>
-                  {isCompleted ? "Completed" : "Waiting for result"}
-                </span>
+                <span className={"badge " + STATUS_BADGES[order.status]}>{STATUS_LABELS[order.status]}</span>
               </dd>
               <dt>Patient</dt>
               <dd>{order.patientName}</dd>
@@ -89,6 +100,9 @@ export default async function LabOrderDetailPage({ params }: PageProps) {
                   <dt>Findings</dt>
                   <dd className="pre-line">{order.result.summary || "No summary given."}</dd>
                 </dl>
+                {!order.result.fileId && (
+                  <p className="muted">Only the person who uploaded this report can open the file.</p>
+                )}
                 {order.result.fileId && (
                   <a
                     href={"/api/v1/files/" + order.result.fileId}
@@ -102,7 +116,7 @@ export default async function LabOrderDetailPage({ params }: PageProps) {
               </section>
             )}
 
-            {!isCompleted && (
+            {order.status === "PENDING" && (
               <section aria-labelledby="upload-title">
                 <h2 id="upload-title" className="form-section">
                   Upload the result

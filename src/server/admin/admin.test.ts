@@ -22,11 +22,15 @@ vi.mock("@/server/db", () => ({
       findMany: vi.fn(),
     },
     institution: {
+      findFirst: vi.fn(),
       findMany: vi.fn(),
       findUnique: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),
     },
+    membership: { count: vi.fn() },
+    healthRecord: { count: vi.fn() },
+    labOrder: { count: vi.fn() },
   },
 }));
 
@@ -95,6 +99,7 @@ describe("admin server functions", () => {
       vi.mocked(authorize).mockResolvedValueOnce({ allowed: true, reason: "ROLE" });
       vi.mocked(db.user.findUnique).mockResolvedValueOnce({
         id: "user-neel",
+        role: "DOCTOR",
         verified: false,
       } as never);
       vi.mocked(db.user.update).mockResolvedValueOnce({
@@ -110,6 +115,17 @@ describe("admin server functions", () => {
 
       const res = await verifyStaff(adminUser, "user-neel");
       expect(res.verified).toBe(true);
+      expect(authorize).toHaveBeenCalledWith(adminUser, "staff:verify", { kind: "staff", userId: "user-neel" });
+    });
+
+    it("refuses a patient or an admin id with NOT_FOUND", async () => {
+      for (const role of ["PATIENT", "ADMIN"]) {
+        vi.mocked(authorize).mockResolvedValueOnce({ allowed: true, reason: "ROLE" });
+        vi.mocked(db.user.findUnique).mockResolvedValueOnce({ id: "user-x", role: role } as never);
+
+        await expect(verifyStaff(adminUser, "user-x")).rejects.toMatchObject({ code: "NOT_FOUND" });
+      }
+      expect(db.user.update).not.toHaveBeenCalled();
     });
   });
 
@@ -181,6 +197,48 @@ describe("admin server functions", () => {
       vi.mocked(db.institution.findMany).mockResolvedValueOnce([updated] as never);
       const list = await listInstitutions(adminUser);
       expect(list.length).toBe(1);
+    });
+
+    const lab = { id: "inst-lab", name: "Precision", type: "LAB" as const, city: "Pune" };
+
+    it("refuses a second institution with the same name, type and city", async () => {
+      vi.mocked(authorize).mockResolvedValue({ allowed: true, reason: "ROLE" });
+      vi.mocked(db.institution.findFirst).mockResolvedValueOnce(lab as never);
+
+      await expect(createInstitution(adminUser, lab)).rejects.toMatchObject({ code: "CONFLICT" });
+      expect(db.institution.create).not.toHaveBeenCalled();
+    });
+
+    it("refuses renaming one institution to match another, but allows saving it unchanged", async () => {
+      vi.mocked(authorize).mockResolvedValue({ allowed: true, reason: "ROLE" });
+      vi.mocked(db.institution.findUnique).mockResolvedValue(lab as never);
+      vi.mocked(db.institution.update).mockResolvedValueOnce(lab as never);
+
+      vi.mocked(db.institution.findFirst).mockResolvedValueOnce({ ...lab, id: "inst-other" } as never);
+      await expect(updateInstitution(adminUser, lab)).rejects.toMatchObject({ code: "CONFLICT" });
+
+      vi.mocked(db.institution.findFirst).mockResolvedValueOnce(lab as never);
+      const saved = await updateInstitution(adminUser, lab);
+      expect(saved.id).toBe("inst-lab");
+    });
+
+    it("refuses a type change when the institution is in use, allows it when it isn't", async () => {
+      vi.mocked(authorize).mockResolvedValue({ allowed: true, reason: "ROLE" });
+      vi.mocked(db.institution.findUnique).mockResolvedValue(lab as never);
+      vi.mocked(db.institution.findFirst).mockResolvedValue(null);
+      vi.mocked(db.healthRecord.count).mockResolvedValue(0);
+      vi.mocked(db.labOrder.count).mockResolvedValue(0);
+
+      vi.mocked(db.membership.count).mockResolvedValueOnce(1);
+      await expect(updateInstitution(adminUser, { ...lab, type: "PHARMACY" })).rejects.toMatchObject({
+        code: "CONFLICT",
+      });
+      expect(db.institution.update).not.toHaveBeenCalled();
+
+      vi.mocked(db.membership.count).mockResolvedValueOnce(0);
+      vi.mocked(db.institution.update).mockResolvedValueOnce({ ...lab, type: "PHARMACY" } as never);
+      const changed = await updateInstitution(adminUser, { ...lab, type: "PHARMACY" });
+      expect(changed.type).toBe("PHARMACY");
     });
 
     it("returns NOT_FOUND when updating an unknown institution id", async () => {

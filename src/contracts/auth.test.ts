@@ -62,3 +62,17 @@ describe("StaffLoginRequest", () => {
     expect(StaffLoginRequest.safeParse({ email: "kavya", password: "x" }).success).toBe(false);
   });
 });
+
+describe("new passwords fit in bcrypt's 72 bytes", () => {
+  const staff = { name: "Dr New", email: "new@x.test", role: "LAB", institutionId: "inst-precision" };
+
+  it("allows 72 letters and refuses 73", () => {
+    expect(StaffRegisterRequest.safeParse({ ...staff, password: "a".repeat(72) }).success).toBe(true);
+    expect(StaffRegisterRequest.safeParse({ ...staff, password: "a".repeat(73) }).success).toBe(false);
+  });
+
+  it("counts bytes, not letters: 25 Hindi letters are 75 bytes", () => {
+    expect(StaffRegisterRequest.safeParse({ ...staff, password: "क".repeat(24) }).success).toBe(true);
+    expect(StaffRegisterRequest.safeParse({ ...staff, password: "क".repeat(25) }).success).toBe(false);
+  });
+});

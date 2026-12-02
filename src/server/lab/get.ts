@@ -29,7 +29,7 @@ export async function getLabOrder(user: SessionUser, orderId: string): Promise<L
       patient: { select: { name: true } },
       orderedBy: { select: { name: true } },
       labInstitution: { select: { name: true } },
-      resultRecord: { select: { title: true, summary: true, occurredAt: true, fileId: true } },
+      resultRecord: { select: { authorId: true, title: true, summary: true, occurredAt: true, fileId: true } },
     },
   });
   if (!order) {
@@ -43,11 +43,15 @@ export async function getLabOrder(user: SessionUser, orderId: string): Promise<L
 
   let result: LabOrderResult | null = null;
   if (order.resultRecord) {
+    let fileId = null;
+    if (order.resultRecord.authorId === user.id) {
+      fileId = order.resultRecord.fileId;
+    }
     result = {
       title: order.resultRecord.title,
       summary: order.resultRecord.summary,
       occurredAt: order.resultRecord.occurredAt.toISOString(),
-      fileId: order.resultRecord.fileId,
+      fileId: fileId,
     };
   }
 

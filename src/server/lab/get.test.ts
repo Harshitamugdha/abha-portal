@@ -63,6 +63,25 @@ describe("getLabOrder", () => {
     await expect(getLabOrder(labUser, "nope")).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 
+  it("gives the file link only to the person who uploaded the result", async () => {
+    const resultRecord = {
+      authorId: "user-lab",
+      title: "Lab report: HbA1c",
+      summary: "Normal",
+      occurredAt: new Date("2026-11-21T10:00:00Z"),
+      fileId: "file-1",
+    };
+    vi.mocked(db.labOrder.findUnique).mockResolvedValue({ ...orderRow, status: "COMPLETED", resultRecord } as never);
+    vi.mocked(authorize).mockResolvedValue({ allowed: true, reason: "ROLE" });
+
+    const mine = await getLabOrder(labUser, "order-1");
+    const colleague = await getLabOrder({ ...labUser, id: "user-lab-2" }, "order-1");
+
+    expect(mine.result?.fileId).toBe("file-1");
+    expect(colleague.result?.fileId).toBeNull();
+    expect(colleague.result?.summary).toBe("Normal");
+  });
+
   it("returns only the listed fields, never the patient id", async () => {
     vi.mocked(db.labOrder.findUnique).mockResolvedValueOnce(orderRow as never);
     vi.mocked(authorize).mockResolvedValueOnce({ allowed: true, reason: "ROLE" });

@@ -59,9 +59,9 @@ export const InstitutionDTO = z.object({
 export type InstitutionDTO = z.infer<typeof InstitutionDTO>;
 
 export const InstitutionCreate = z.object({
-  name: z.string().min(1, "Name is required"),
+  name: z.string().trim().min(1, "Name is required"),
   type: InstitutionType,
-  city: z.string().min(1, "City is required"),
+  city: z.string().trim().min(1, "City is required"),
 });
 export type InstitutionCreate = z.infer<typeof InstitutionCreate>;
 
