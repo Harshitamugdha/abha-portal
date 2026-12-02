@@ -109,7 +109,6 @@ const matrix: Row[] = [
   { action: "institution:manage", resource: nothing, PATIENT: FB, DOCTOR: FB, PHARMACY: FB, LAB: FB, ADMIN: "ALLOW" },
   { action: "staff:verify", resource: nothing, PATIENT: FB, DOCTOR: FB, PHARMACY: FB, LAB: FB, ADMIN: "ALLOW" },
   { action: "staff:verify", resource: { kind: "staff", userId: "user-neel" }, PATIENT: FB, DOCTOR: FB, PHARMACY: FB, LAB: FB, ADMIN: "ALLOW" },
-  { action: "profile:manage:self", resource: ashaPatient, PATIENT: "ALLOW", DOCTOR: FB, PHARMACY: FB, LAB: FB, ADMIN: FB },
   { action: "audit:read:self", resource: ashaPatient, PATIENT: "ALLOW", DOCTOR: FB, PHARMACY: FB, LAB: FB, ADMIN: FB },
   { action: "audit:read:all", resource: nothing, PATIENT: FB, DOCTOR: FB, PHARMACY: FB, LAB: FB, ADMIN: "ALLOW" },
 ];

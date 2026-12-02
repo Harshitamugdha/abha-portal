@@ -5,7 +5,6 @@ import { writeAudit } from "@/server/audit/write";
 import { activeGrant } from "@/server/consent/engine";
 
 export type Action =
-  | "profile:manage:self"
   | "record:read"
   | "record:list"
   | "record:create:self"
@@ -73,7 +72,7 @@ export function decide(user: SessionUser, action: Action, resource: Resource, gr
   if (action === "record:list") {
     return decideRecordList(user, resource, grant, now);
   }
-  if (action === "record:create:self" || action === "audit:read:self" || action === "profile:manage:self") {
+  if (action === "record:create:self" || action === "audit:read:self") {
     return decidePatientOwnData(user, resource);
   }
   if (action === "record:delete:self") {

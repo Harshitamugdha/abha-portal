@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/toast";
 import { T } from "@/i18n/t";
 import { useT } from "@/i18n/language-provider";
-import { pageAfterLogin, type NextPage } from "./next-page";
 
 const NETWORK_ERROR = "Could not reach the server. Check your connection and try again.";
 
@@ -28,11 +27,10 @@ const METHODS = {
 type Method = "number" | "address";
 
 type AbhaLoginFormProps = {
-  next: NextPage;
   newAddress: string;
 };
 
-export function AbhaLoginForm({ next, newAddress }: AbhaLoginFormProps) {
+export function AbhaLoginForm({ newAddress }: AbhaLoginFormProps) {
   const router = useRouter();
   const showToast = useToast();
   const t = useT();
@@ -104,7 +102,7 @@ export function AbhaLoginForm({ next, newAddress }: AbhaLoginFormProps) {
       return;
     }
     showToast("You are logged in.");
-    router.push(pageAfterLogin(next));
+    router.push("/patient");
     router.refresh();
   }
 
@@ -125,9 +123,6 @@ export function AbhaLoginForm({ next, newAddress }: AbhaLoginFormProps) {
     params.set("txn", body.txnId);
     params.set("mobile", body.maskedMobile);
     params.set("abha", abha);
-    if (next) {
-      params.set("next", next);
-    }
     if (body.devOtp) {
       params.set("dev", body.devOtp);
     }

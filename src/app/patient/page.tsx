@@ -111,11 +111,6 @@ export default async function PatientHomePage() {
                 <span className="tile-title"><T>Consents</T></span>
                 <span className="muted"><T>Approve, deny or revoke doctors&apos; access to your records.</T></span>
               </Link>
-              <Link href="/abha-address" className="tile">
-                <Icon name="address" />
-                <span className="tile-title"><T>Change your ABHA address</T></span>
-                <span className="muted"><T>Choose a new short name to log in with.</T></span>
-              </Link>
               <Link href="/patient/access-log" className="tile">
                 <Icon name="eye" />
                 <span className="tile-title"><T>Who viewed my records</T></span>

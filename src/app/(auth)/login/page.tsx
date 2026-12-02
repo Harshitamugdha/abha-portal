@@ -1,12 +1,10 @@
 import { AuthHelp, AuthShell } from "@/components/ui/auth-art";
 import { PublicNav } from "@/components/ui/public-nav";
 import { AbhaLoginForm } from "./abha-login-form";
-import { readNextPage } from "./next-page";
 import { T } from "@/i18n/t";
 
 export default async function AbhaLoginPage(props: PageProps<"/login">) {
   const searchParams = await props.searchParams;
-  const next = readNextPage(searchParams.next);
   let address = "";
   if (typeof searchParams.address === "string") {
     address = searchParams.address;
@@ -19,7 +17,7 @@ export default async function AbhaLoginPage(props: PageProps<"/login">) {
         <div className="container">
           <AuthShell art="patient" caption="Your health records in one place. Doctors see them only when you say yes.">
             <h1 className="auth-title"><T>Log in with your ABHA</T></h1>
-            <AbhaLoginForm next={next} newAddress={address} />
+            <AbhaLoginForm newAddress={address} />
             <AuthHelp title="Before you start">
               <ul>
                 <li><T>Your ABHA number is the 14-digit number on your ABHA card.</T></li>

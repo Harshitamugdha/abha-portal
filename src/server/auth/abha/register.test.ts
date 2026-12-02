@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { AbhaAddressCreate, PatientRegisterRequest } from "@/contracts/auth";
+import { PatientRegisterRequest } from "@/contracts/auth";
 
 vi.mock("@/server/auth/login-limit", () => ({
   takeLoginAttempt: vi.fn(),
@@ -49,7 +49,9 @@ describe("makeAbhaAddress", () => {
     for (const fullName of names) {
       const address = makeAbhaAddress(fullName);
       const name = address.replace("@abdm", "");
-      expect(AbhaAddressCreate.safeParse({ name: name }).success, address).toBe(true);
+      expect(name.length, address).toBeGreaterThanOrEqual(8);
+      expect(name.length, address).toBeLessThanOrEqual(18);
+      expect(name, address).toMatch(/^[a-z0-9]+([._][a-z0-9]+)*$/);
     }
   });
 });

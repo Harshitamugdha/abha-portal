@@ -36,17 +36,6 @@ export const AbhaProfileDTO = z.object({
 });
 export type AbhaProfileDTO = z.infer<typeof AbhaProfileDTO>;
 
-export const AbhaAddressCreate = z.object({
-  name: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .min(8, "Use at least 8 characters")
-    .max(18, "Use at most 18 characters")
-    .regex(/^[a-z0-9]+([._][a-z0-9]+)*$/, "Use letters, numbers, dots and underscores"),
-});
-export type AbhaAddressCreate = z.infer<typeof AbhaAddressCreate>;
-
 export const MyAbhaDTO = z.object({
   abhaNumber: z.string().regex(/^\d{14}$/),
   abhaAddress: z.string(),

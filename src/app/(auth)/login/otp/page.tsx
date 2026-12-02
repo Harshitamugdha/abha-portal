@@ -2,7 +2,6 @@ import Link from "next/link";
 import { AuthHelp, AuthShell } from "@/components/ui/auth-art";
 import { PublicNav } from "@/components/ui/public-nav";
 import { OtpForm } from "./otp-form";
-import { readNextPage } from "../next-page";
 import { T } from "@/i18n/t";
 
 function text(value: string | string[] | undefined) {
@@ -40,7 +39,6 @@ export default async function OtpPage(props: PageProps<"/login/otp">) {
                   maskedMobile={text(searchParams.mobile)}
                   abha={text(searchParams.abha)}
                   firstDevOtp={text(searchParams.dev)}
-                  next={readNextPage(searchParams.next)}
                 />
                 <AuthHelp title="Didn't get the OTP?">
                   <ul>
