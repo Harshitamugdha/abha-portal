@@ -1,5 +1,5 @@
 import "server-only";
-import type { InstitutionType } from "@/contracts/shared";
+import { Id, type InstitutionType } from "@/contracts/shared";
 import { db } from "@/server/db";
 
 export type InstitutionChoice = {
@@ -28,6 +28,9 @@ export async function listInstitutionChoices(): Promise<InstitutionChoice[]> {
 }
 
 export async function getPublicInstitution(id: string): Promise<PublicInstitutionDTO | null> {
+  if (!Id.safeParse(id).success) {
+    return null;
+  }
   const row = await db.institution.findUnique({ where: { id: id }, select: publicFields });
   if (!row) {
     return null;

@@ -72,7 +72,7 @@ describe("pharmacy server functions", () => {
   it("throws NOT_FOUND for unknown share code", async () => {
     vi.mocked(db.prescription.findUnique).mockResolvedValueOnce(null);
 
-    await expect(lookupPrescription(pharmacyUser, "UNKNOWN99")).rejects.toMatchObject({
+    await expect(lookupPrescription(pharmacyUser, "ZZZZZZ")).rejects.toMatchObject({
       code: "NOT_FOUND",
     });
   });
@@ -106,7 +106,7 @@ describe("pharmacy server functions", () => {
     vi.mocked(authorize).mockResolvedValueOnce({ allowed: true, reason: "ROLE" });
     vi.mocked(db.prescription.updateMany).mockResolvedValueOnce({ count: 1 });
 
-    const dispensed = await dispensePrescription(pharmacyUser, "rec-asha-rx");
+    const dispensed = await dispensePrescription(pharmacyUser, "rec-asha-rx", "ASHA7K");
     expect(dispensed.dispensedAt).not.toBeNull();
     expect(db.prescription.updateMany).toHaveBeenCalledWith({
       where: { recordId: "rec-asha-rx", dispensedAt: null },
@@ -117,6 +117,33 @@ describe("pharmacy server functions", () => {
     });
   });
 
+  it("never asks the database about a code that can't be a share code", async () => {
+    for (const code of ["", "ABC", "A".repeat(500), "ABC\u0000DE", "ABCDE0"]) {
+      await expect(lookupPrescription(pharmacyUser, code)).rejects.toMatchObject({ code: "NOT_FOUND" });
+    }
+    expect(db.prescription.findUnique).not.toHaveBeenCalled();
+  });
+
+  it("says when it was dispensed in IST, not raw UTC", async () => {
+    const dispensed = { ...mockPrescriptionRow, dispensedAt: new Date("2026-11-20T10:00:00Z") };
+    vi.mocked(db.prescription.findUnique).mockResolvedValueOnce(dispensed as never);
+    vi.mocked(authorize).mockResolvedValueOnce({ allowed: true, reason: "ROLE" });
+
+    await expect(dispensePrescription(pharmacyUser, "rec-asha-rx", "ASHA7K")).rejects.toMatchObject({
+      message: "Already dispensed on 20 Nov 2026, 3:30 PM.",
+    });
+  });
+
+  it("refuses a wrong share code with NOT_FOUND, before authorize() and before any change", async () => {
+    vi.mocked(db.prescription.findUnique).mockResolvedValueOnce(mockPrescriptionRow as never);
+
+    await expect(dispensePrescription(pharmacyUser, "rec-asha-rx", "WRONG2")).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+    expect(authorize).not.toHaveBeenCalled();
+    expect(db.prescription.updateMany).not.toHaveBeenCalled();
+  });
+
   it("rejects double dispense with CONFLICT", async () => {
     const alreadyDispensedRow = {
       ...mockPrescriptionRow,
@@ -125,7 +152,7 @@ describe("pharmacy server functions", () => {
     vi.mocked(db.prescription.findUnique).mockResolvedValueOnce(alreadyDispensedRow as never);
     vi.mocked(authorize).mockResolvedValueOnce({ allowed: true, reason: "ROLE" });
 
-    await expect(dispensePrescription(pharmacyUser, "rec-asha-rx")).rejects.toMatchObject({
+    await expect(dispensePrescription(pharmacyUser, "rec-asha-rx", "ASHA7K")).rejects.toMatchObject({
       code: "CONFLICT",
     });
   });
@@ -138,7 +165,7 @@ describe("pharmacy server functions", () => {
     vi.mocked(db.prescription.findUnique).mockResolvedValueOnce(alreadyDispensedRow as never);
     vi.mocked(authorize).mockResolvedValueOnce({ allowed: true, reason: "ROLE" });
 
-    await expect(dispensePrescription(pharmacyUser, "rec-asha-rx")).rejects.toMatchObject({ code: "CONFLICT" });
+    await expect(dispensePrescription(pharmacyUser, "rec-asha-rx", "ASHA7K")).rejects.toMatchObject({ code: "CONFLICT" });
     expect(authorize).toHaveBeenCalledTimes(1);
     expect(authorize).toHaveBeenCalledWith(pharmacyUser, "prescription:lookup", expect.anything());
   });
@@ -148,7 +175,7 @@ describe("pharmacy server functions", () => {
     vi.mocked(db.prescription.findUnique).mockResolvedValueOnce(expiredRow as never);
     vi.mocked(authorize).mockResolvedValueOnce({ allowed: true, reason: "ROLE" });
 
-    await expect(dispensePrescription(pharmacyUser, "rec-asha-rx")).rejects.toMatchObject({ code: "CONFLICT" });
+    await expect(dispensePrescription(pharmacyUser, "rec-asha-rx", "ASHA7K")).rejects.toMatchObject({ code: "CONFLICT" });
     expect(authorize).toHaveBeenCalledWith(pharmacyUser, "prescription:lookup", expect.anything());
   });
 
@@ -157,7 +184,7 @@ describe("pharmacy server functions", () => {
     vi.mocked(authorize).mockResolvedValueOnce({ allowed: true, reason: "ROLE" });
     vi.mocked(db.prescription.updateMany).mockResolvedValueOnce({ count: 0 });
 
-    await expect(dispensePrescription(pharmacyUser, "rec-asha-rx")).rejects.toMatchObject({
+    await expect(dispensePrescription(pharmacyUser, "rec-asha-rx", "ASHA7K")).rejects.toMatchObject({
       code: "CONFLICT",
     });
   });
@@ -170,7 +197,7 @@ describe("pharmacy server functions", () => {
     vi.mocked(db.prescription.findUnique).mockResolvedValueOnce(alreadyDispensedRow as never);
     vi.mocked(authorize).mockResolvedValueOnce({ allowed: false, code: "NOT_FOUND", reason: "WRONG_ROLE" });
 
-    await expect(dispensePrescription(doctorUser, "rec-asha-rx")).rejects.toMatchObject({
+    await expect(dispensePrescription(doctorUser, "rec-asha-rx", "ASHA7K")).rejects.toMatchObject({
       code: "NOT_FOUND",
     });
     expect(authorize).toHaveBeenCalledTimes(1);

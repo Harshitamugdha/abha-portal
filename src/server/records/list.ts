@@ -1,7 +1,7 @@
 import "server-only";
 import type { PrescriptionItem } from "@/contracts/clinical";
 import { RecordListQuery, type PrescriptionDetail, type RecordDTO } from "@/contracts/records";
-import type { Page, RecordType, SessionUser } from "@/contracts/shared";
+import { Id, type Page, type RecordType, type SessionUser } from "@/contracts/shared";
 import { authorize } from "@/server/auth/authorize";
 import { db } from "@/server/db";
 import { ApiError } from "@/server/http";
@@ -180,6 +180,10 @@ export async function listPatientInstitutions(
 }
 
 export async function getRecord(user: SessionUser, id: string): Promise<RecordDTO> {
+  if (!Id.safeParse(id).success) {
+    throw new ApiError("NOT_FOUND", "Record not found");
+  }
+
   const minimal = await db.healthRecord.findUnique({
     where: { id },
     select: {

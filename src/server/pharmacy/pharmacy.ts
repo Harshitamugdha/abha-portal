@@ -1,5 +1,7 @@
 import "server-only";
 import type { PharmacyPrescriptionDTO, PrescriptionItem } from "@/contracts/pharmacy";
+import { ShareCode } from "@/contracts/clinical";
+import { formatIST } from "@/contracts/format";
 import type { SessionUser } from "@/contracts/shared";
 import { authorize } from "@/server/auth/authorize";
 import { db } from "@/server/db";
@@ -7,6 +9,9 @@ import { ApiError } from "@/server/http";
 
 export async function lookupPrescription(user: SessionUser, rawShareCode: string): Promise<PharmacyPrescriptionDTO> {
   const shareCode = rawShareCode.trim().toUpperCase();
+  if (!ShareCode.safeParse(shareCode).success) {
+    throw new ApiError("NOT_FOUND", "Prescription not found");
+  }
 
   const rx = await db.prescription.findUnique({
     where: { shareCode },
@@ -62,7 +67,11 @@ export async function lookupPrescription(user: SessionUser, rawShareCode: string
   };
 }
 
-export async function dispensePrescription(user: SessionUser, recordId: string): Promise<PharmacyPrescriptionDTO> {
+export async function dispensePrescription(
+  user: SessionUser,
+  recordId: string,
+  shareCode: string,
+): Promise<PharmacyPrescriptionDTO> {
   const rx = await db.prescription.findUnique({
     where: { recordId },
     include: {
@@ -76,7 +85,7 @@ export async function dispensePrescription(user: SessionUser, recordId: string):
     },
   });
 
-  if (!rx) {
+  if (!rx || rx.shareCode !== shareCode) {
     throw new ApiError("NOT_FOUND", "Prescription not found");
   }
 
@@ -108,7 +117,7 @@ export async function dispensePrescription(user: SessionUser, recordId: string):
   }
 
   if (rx.dispensedAt) {
-    throw new ApiError("CONFLICT", `Already dispensed at ${rx.dispensedAt.toISOString()}`);
+    throw new ApiError("CONFLICT", "Already dispensed on " + formatIST(rx.dispensedAt) + ".");
   }
 
   const result = await db.prescription.updateMany({

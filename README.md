@@ -17,11 +17,13 @@ Built in **Next.js** for **INT257 (Modern Web Application Development)**, proble
 
 | Role | Can | Cannot |
 |---|---|---|
-| **Patient** | Sign in with ABHA number/address + OTP; see every record from every institution in one timeline; approve, narrow, deny or revoke a doctor's consent request; see who viewed their records and when | Edit clinical records |
-| **Doctor** | Find a patient by ABHA; request scoped, time-bound consent; while it's active, read records grouped by institution; write prescriptions and lab orders | See any record without consent, or outside the consented scopes |
-| **Pharmacy** | Look up one prescription by its share code; mark it dispensed | See any other record or search patients |
-| **Laboratory** | See lab orders addressed to it; upload results | Read patient history |
-| **Admin** | Verify staff, read the full audit log | Read clinical data |
+| **Patient** | Create an ABHA address and sign up; sign in with ABHA number/address + password or OTP; see every record from every institution in one timeline (filter by type, institution and IST date); upload and delete their own documents; approve, narrow, deny or revoke a doctor's consent request; see who viewed their records and when, including refused attempts | Edit clinical records |
+| **Doctor** | Find a patient by ABHA; request scoped, time-bound consent; while it's active, read records grouped by institution (paged, filterable); write visits, prescriptions and lab orders; always see the records they wrote themselves ("Records you wrote") | See any record without consent, or outside the consented scopes |
+| **Pharmacy** | Look up one prescription by its share code; mark it dispensed (once, before it expires) | See any other record or search patients |
+| **Laboratory** | See lab orders addressed to it; upload results; open the files it uploaded | Read patient history |
+| **Admin** | Verify staff, manage institutions, read the full audit log | Read clinical data |
+
+The whole portal is available in English and Hindi.
 
 ## How access works
 ```
@@ -34,6 +36,16 @@ the record, or a consent grant for that patient is `GRANTED`, inside `validFrom 
 covers the record's type. Expiry is checked at read time, so a lapsed consent stops working the
 second it lapses. Details: [`docs/architecture/README.md`](docs/architecture/README.md).
 
+## Security protections
+| Protection | Detail |
+|---|---|
+| One consent at a time | Parallel requests from one doctor create only one; a revoke ends every active consent that doctor has for the patient |
+| Honest access log | Every check is logged once; a refused second dispense or upload is never logged as done |
+| Guessing limits | 5 wrong passwords per account in 10 minutes; 3 OTP requests and 3 OTP guesses, even when sent in parallel; 10 sign-ups per IP in 10 minutes |
+| Share code required | A pharmacy can dispense only with the prescription's share code |
+| Safe input | Ids, dates and text are checked with Zod; bad URLs show "not found" instead of an error; files are checked by their bytes (PDF, PNG, JPEG, 5 MB) |
+| No caching of patient data | API and file responses send `Cache-Control: no-store` and `X-Content-Type-Options: nosniff` |
+
 ## Stack
 | | |
 |---|---|
@@ -42,7 +54,7 @@ second it lapses. Details: [`docs/architecture/README.md`](docs/architecture/REA
 | Data | Prisma 7 + PostgreSQL |
 | Auth | Mock ABHA OTP, `jose` JWT in an httpOnly cookie, `bcryptjs` for staff passwords |
 | Validation | Zod schemas in `src/contracts/`, shared by server and client |
-| Tests | Vitest: the full `authorize()` policy matrix, consent engine, contract schemas |
+| Tests | Vitest: the full `authorize()` policy matrix, consent engine, login and OTP limits, contract schemas (`npm run check` runs typecheck, lint and tests) |
 
 ## Run it
 See [`QUICKSTART.md`](QUICKSTART.md). Short version:
@@ -53,6 +65,11 @@ npm run db:reset              # migrate + seed the demo personas
 npm run dev                   # http://localhost:3000
 ```
 Sign in as patient **Asha**: ABHA `91-1000-0000-0001`, OTP `123456`.
+Staff sign in at `/staff/login` with password `Demo@1234`: `kavya@citygen.test` (doctor),
+`counter@greencross.test` (pharmacy), `desk@precision.test` (lab), `admin@portal.test` (admin).
+
+Already have a database? After pulling new code, run `npx prisma migrate deploy` and
+`npx prisma generate`, then restart `npm run dev`.
 
 ## Documentation
 Start at [`docs/README.md`](docs/README.md). The master plan is

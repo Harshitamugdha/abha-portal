@@ -4,10 +4,8 @@ import Link from "next/link";
 import { PageHead } from "@/components/ui/page-head";
 
 export default function LabOrdersError({
-  error,
   reset,
 }: {
-  error: Error & { digest?: string };
   reset: () => void;
 }) {
   return (
@@ -21,7 +19,7 @@ export default function LabOrdersError({
         <div className="alert-panel" role="alert">
           <p className="error font-medium mb-2">Could not load the lab orders.</p>
           <p className="text-sm mb-4">
-            {error.message || "An unexpected error occurred while loading lab orders. Please try again."}
+            An unexpected error occurred while loading lab orders. Please try again.
           </p>
           <div className="row" style={{ gap: "10px" }}>
             <button onClick={reset} className="btn btn-accent">

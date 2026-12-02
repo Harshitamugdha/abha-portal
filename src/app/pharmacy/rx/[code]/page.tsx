@@ -83,7 +83,7 @@ export default async function PharmacyRxPage({ params }: PageProps) {
               </div>
             </div>
 
-            <DispenseForm recordId={rx.recordId} dispensedAt={rx.dispensedAt} />
+            <DispenseForm recordId={rx.recordId} shareCode={decodedCode} dispensedAt={rx.dispensedAt} />
           </div>
         </div>
       </main>

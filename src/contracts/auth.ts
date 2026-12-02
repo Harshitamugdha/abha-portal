@@ -70,9 +70,13 @@ function isPastDate(value: string) {
   return new Date(value) < new Date();
 }
 
+function isAfter1900(value: string) {
+  return new Date(value) >= new Date("1900-01-01");
+}
+
 export const PatientRegisterRequest = z.object({
   fullName: z.string().trim().min(2, "Enter your full name").max(100),
-  dob: z.iso.date("Enter your date of birth").refine(isPastDate, "Date of birth must be in the past"),
+  dob: z.iso.date("Enter your date of birth").refine(isPastDate, "Date of birth must be in the past").refine(isAfter1900, "Check the year of birth"),
   gender: Gender,
   mobile: z.string().regex(/^\d{10}$/, "Enter a 10-digit mobile number"),
   email: z.email("Enter a valid email address").max(200).optional(),

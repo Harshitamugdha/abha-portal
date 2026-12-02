@@ -14,7 +14,7 @@ export async function dispensePrescription(input: unknown): Promise<ActionResult
     if (!parsed.success) {
       return actionError("VALIDATION_FAILED", undefined, parsed.error.flatten());
     }
-    const result = await dispense(user, parsed.data.recordId);
+    const result = await dispense(user, parsed.data.recordId, parsed.data.shareCode);
     revalidatePath("/pharmacy");
     return { ok: true, data: result };
   } catch (error) {

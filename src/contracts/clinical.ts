@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Id, IsoDateTime, RecordType } from "./shared";
+import { Id, IsoDateTime, PastDateTime, RecordType } from "./shared";
 
 export const ShareCode = z
   .string()
@@ -54,7 +54,7 @@ export const EncounterCreate = z.object({
   institutionId: Id.optional(),
   title: z.string().trim().min(1).max(200),
   summary: z.string().trim().max(2000).optional(),
-  occurredAt: IsoDateTime,
+  occurredAt: PastDateTime,
 });
 export type EncounterCreate = z.infer<typeof EncounterCreate>;
 

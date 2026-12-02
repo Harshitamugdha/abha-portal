@@ -1,5 +1,5 @@
 import "server-only";
-import type { LabOrderStatus, SessionUser } from "@/contracts/shared";
+import { Id, type LabOrderStatus, type SessionUser } from "@/contracts/shared";
 import { authorize } from "@/server/auth/authorize";
 import { db } from "@/server/db";
 import { ApiError } from "@/server/http";
@@ -23,6 +23,10 @@ export type LabOrderDetail = {
 };
 
 export async function getLabOrder(user: SessionUser, orderId: string): Promise<LabOrderDetail> {
+  if (!Id.safeParse(orderId).success) {
+    throw new ApiError("NOT_FOUND");
+  }
+
   const order = await db.labOrder.findUnique({
     where: { id: orderId },
     include: {

@@ -137,7 +137,7 @@ export function PatientViewer({
           }}
         >
           <div>
-            <h1 className="text-xl font-bold">{patientName}</h1>
+            <h2 className="text-xl font-bold">{patientName}</h2>
             <p className="text-sm muted">
               ABHA: <span className="font-mono">{abhaNumberMasked}</span>
             </p>

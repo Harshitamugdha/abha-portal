@@ -1,5 +1,6 @@
 import "server-only";
 import { ERROR_STATUS, type ActionResult, type ErrorCode } from "@/contracts/shared";
+import { isBadText } from "@/server/bad-text";
 import { logError } from "@/server/log";
 
 const DEFAULT_MESSAGES: Record<ErrorCode, string> = {
@@ -15,6 +16,8 @@ const DEFAULT_MESSAGES: Record<ErrorCode, string> = {
   RATE_LIMITED: "Too many attempts. Please wait a few minutes and try again.",
   INTERNAL: "Something went wrong. Please try again.",
 };
+
+const BAD_TEXT_MESSAGE = "Some of the text has characters that can't be saved. Remove them and try again.";
 
 export class ApiError extends Error {
   code: ErrorCode;
@@ -56,6 +59,9 @@ export function handleRouteError(error: unknown): Response {
   if (error instanceof ApiError) {
     return apiError(error.code, error.message, error.details);
   }
+  if (isBadText(error)) {
+    return apiError("VALIDATION_FAILED", BAD_TEXT_MESSAGE);
+  }
   logError(error, "route");
   return apiError("INTERNAL");
 }
@@ -63,6 +69,9 @@ export function handleRouteError(error: unknown): Response {
 export function handleActionError(error: unknown): ActionResult<never> {
   if (error instanceof ApiError) {
     return actionError(error.code, error.message, error.details);
+  }
+  if (isBadText(error)) {
+    return actionError("VALIDATION_FAILED", BAD_TEXT_MESSAGE);
   }
   logError(error, "action");
   return actionError("INTERNAL");

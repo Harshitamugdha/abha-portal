@@ -4,10 +4,8 @@ import Link from "next/link";
 import { PageHead } from "@/components/ui/page-head";
 
 export default function DoctorError({
-  error,
   reset,
 }: {
-  error: Error & { digest?: string };
   reset: () => void;
 }) {
   return (
@@ -18,7 +16,7 @@ export default function DoctorError({
         <div className="alert-panel" role="alert">
           <p className="error font-medium mb-2">Unable to load doctor portal.</p>
           <p className="text-sm mb-4">
-            {error.message || "An unexpected error occurred while loading the doctor portal. Please try again."}
+            An unexpected error occurred while loading the doctor portal. Please try again.
           </p>
           <div className="row" style={{ gap: "10px" }}>
             <button

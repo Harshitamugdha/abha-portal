@@ -66,7 +66,9 @@ describe("PharmacyPrescriptionDTO", () => {
 
 describe("DispensePrescriptionInput", () => {
   it("accepts valid dispense input", () => {
-    expect(DispensePrescriptionInput.safeParse({ recordId: "rec-asha-rx" }).success).toBe(true);
+    expect(DispensePrescriptionInput.safeParse({ recordId: "rec-asha-rx", shareCode: "asha7k" }).success).toBe(true);
+    expect(DispensePrescriptionInput.parse({ recordId: "rec-asha-rx", shareCode: " asha7k " }).shareCode).toBe("ASHA7K");
+    expect(DispensePrescriptionInput.safeParse({ recordId: "rec-asha-rx" }).success).toBe(false);
   });
 
   it("rejects empty recordId", () => {

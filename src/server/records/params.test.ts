@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "@/server/http";
-import { parseRecordListParams } from "./params";
+import { parseIstDate, parseRecordListParams } from "./params";
 
 describe("parseRecordListParams helper", () => {
   it("parses valid repeated type into types array", () => {
@@ -96,5 +96,17 @@ describe("parseRecordListParams helper", () => {
   it("throws VALIDATION_FAILED when patientId is missing or empty", () => {
     const sp = new URLSearchParams();
     expect(() => parseRecordListParams("", sp)).toThrow(ApiError);
+  });
+});
+
+describe("parseIstDate with impossible dates", () => {
+  it("returns the text unchanged instead of crashing, so Zod can refuse it", () => {
+    expect(parseIstDate("2026-99-99")).toBe("2026-99-99");
+    expect(parseIstDate("2026-13-45T10:00")).toBe("2026-13-45T10:00");
+  });
+
+  it("still turns a real IST date into UTC", () => {
+    expect(parseIstDate("2026-11-10")).toBe("2026-11-10T06:30:00.000Z");
+    expect(parseIstDate("2026-11-10T08:00")).toBe("2026-11-10T02:30:00.000Z");
   });
 });

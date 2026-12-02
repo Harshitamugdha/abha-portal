@@ -1,8 +1,20 @@
 import { z } from "zod";
 
-export const Id = z.string().min(1);
+function hasNoNulByte(value: string) {
+  return !value.includes("\u0000");
+}
+
+export const Id = z.string().min(1).max(200).refine(hasNoNulByte, "Not a valid id");
 
 export const IsoDateTime = z.iso.datetime();
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function isNotInFuture(value: string) {
+  return new Date(value).getTime() <= Date.now() + DAY_MS;
+}
+
+export const PastDateTime = IsoDateTime.refine(isNotInFuture, "The date can't be in the future");
 
 export const Role = z.enum(["PATIENT", "DOCTOR", "PHARMACY", "LAB", "ADMIN"]);
 export type Role = z.infer<typeof Role>;
@@ -78,7 +90,7 @@ export const SessionUser = z.object({
 export type SessionUser = z.infer<typeof SessionUser>;
 
 export const PageQuery = z.object({
-  page: z.coerce.number().int().min(1).default(1),
+  page: z.coerce.number().int().min(1).max(100000).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(20),
 });
 export type PageQuery = z.infer<typeof PageQuery>;

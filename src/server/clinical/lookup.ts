@@ -6,7 +6,7 @@ import {
   type RecordTypeCount,
 } from "@/contracts/clinical";
 import { maskAbha, parseAbhaInput } from "@/contracts/format";
-import type { RecordType, SessionUser } from "@/contracts/shared";
+import { Id, type RecordType, type SessionUser } from "@/contracts/shared";
 import { authorize } from "@/server/auth/authorize";
 import { db } from "@/server/db";
 import { ApiError } from "@/server/http";
@@ -73,8 +73,8 @@ export async function getPatientHeader(user: SessionUser, patientId: string): Pr
     }
   }
 
-  if (typeof patientId !== "string" || !patientId.trim()) {
-    throw new ApiError("VALIDATION_FAILED", "Patient ID is required.");
+  if (!Id.safeParse(patientId).success) {
+    throw new ApiError("NOT_FOUND", "Patient not found.");
   }
 
   const patient = await db.user.findUnique({

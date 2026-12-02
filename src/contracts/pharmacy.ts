@@ -22,5 +22,6 @@ export type PharmacyPrescriptionDTO = z.infer<typeof PharmacyPrescriptionDTO>;
 
 export const DispensePrescriptionInput = z.object({
   recordId: Id,
+  shareCode: z.string().trim().toUpperCase().min(1).max(10),
 });
 export type DispensePrescriptionInput = z.infer<typeof DispensePrescriptionInput>;

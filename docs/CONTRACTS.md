@@ -21,7 +21,7 @@
 - ABHA number in payloads: 14 digits, no hyphens (`"91100000000001"`). Display via `formatAbha()`.
 - Enums are `UPPER_SNAKE`. Field names are `camelCase`.
 - List endpoints take `?page=1&pageSize=20` and return `{ items: T[], page, pageSize, total }`.
-  Default page size 20, max 50. Offset pagination (D17): simple to implement, fine at demo scale.
+  Default page size 20, max 50; page at most 100000. Offset pagination (D17): simple to implement, fine at demo scale.
 - Every response body is validated against its schema in dev (`parseResponse()` helper). A
   shape mismatch throws in dev rather than rendering garbage.
 - **Server Actions return** `{ ok: true, data }` or `{ ok: false, error: { code, message, details? } }`
@@ -46,7 +46,7 @@
 | 404 | `NOT_FOUND` | Doesn't exist **or** non-doctor isn't allowed to know it exists (D10) |
 | 409 | `CONFLICT` | e.g. prescription already dispensed, consent already decided |
 | 413 | `FILE_TOO_LARGE` | Upload over 5 MB |
-| 429 | `RATE_LIMITED` | OTP requested too often (max 3 per 10 min per ABHA), or 5 wrong passwords in 10 min for one account |
+| 429 | `RATE_LIMITED` | OTP requested too often (max 3 per 10 min per ABHA), or 5 wrong passwords in 10 min for one account, or 10 sign-ups (patient or staff) in 10 min from one IP |
 | 500 | `INTERNAL` | Anything else. Never leak a stack trace or Prisma message |
 
 Helpers in `src/server/http.ts`: `apiError(code, message?, details?)` for Route Handlers,
@@ -188,7 +188,7 @@ model OtpTransaction {         // one row per OTP request; replaces the in-memor
 
 model LoginAttempt {           // one row per password try; cleared by a right password
   id        String   @id @default(cuid())
-  key       String                       // "staff:<email>" or "abha:<number>"
+  key       String                       // "staff:<email>", "abha:<number>" or "signup:<ip>"
   createdAt DateTime @default(now())     // 5 per key per 10 minutes, then RATE_LIMITED
   @@index([key, createdAt])
 }
@@ -360,7 +360,7 @@ summary|null, occurredAt, fileId|null, createdAt, prescription?: PrescriptionDet
 | Kind | Path / name | Input → Output |
 |---|---|---|
 | Data function | `lookupPrescription(user, shareCode)` | → `PharmacyPrescriptionDTO { recordId, patientName, items, issuedBy, issuedAt, dispensedAt }`. Nothing else about the patient. Unknown/expired → `NOT_FOUND` |
-| Server Action | `dispensePrescription` | `{ recordId }` → `PharmacyPrescriptionDTO`; `CONFLICT` if already dispensed or expired |
+| Server Action | `dispensePrescription` | `{ recordId, shareCode }` (the code must match, else `NOT_FOUND`) → `PharmacyPrescriptionDTO`; `CONFLICT` if already dispensed or expired |
 
 ### 4.7 Admin + platform — Ravuri · `src/contracts/admin.ts`
 | Kind | Path / name | Input → Output |

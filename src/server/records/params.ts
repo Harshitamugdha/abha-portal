@@ -6,20 +6,16 @@ export function parseIstDate(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return "";
 
-  // YYYY-MM-DD
+  let withZone = trimmed;
   if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
-    return new Date(`${trimmed}T12:00:00+05:30`).toISOString();
-  }
-  // YYYY-MM-DDTHH:mm
-  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(trimmed)) {
-    return new Date(`${trimmed}:00+05:30`).toISOString();
-  }
-  // YYYY-MM-DDTHH:mm:ss
-  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(trimmed)) {
-    return new Date(`${trimmed}+05:30`).toISOString();
+    withZone = trimmed + "T12:00:00+05:30";
+  } else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(trimmed)) {
+    withZone = trimmed + ":00+05:30";
+  } else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(trimmed)) {
+    withZone = trimmed + "+05:30";
   }
 
-  const d = new Date(trimmed);
+  const d = new Date(withZone);
   if (!isNaN(d.getTime())) {
     return d.toISOString();
   }

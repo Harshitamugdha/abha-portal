@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { clearLoginAttempts, takeLoginAttempt } from "./login-limit";
+import { clearLoginAttempts, takeLoginAttempt, takeSignupAttempt } from "./login-limit";
 
 vi.mock("@/server/db", () => ({
   db: {
@@ -63,5 +63,16 @@ describe("clearLoginAttempts", () => {
   it("deletes every try for that key", async () => {
     await clearLoginAttempts("abha:91100000000001");
     expect(db.loginAttempt.deleteMany).toHaveBeenCalledWith({ where: { key: "abha:91100000000001" } });
+  });
+});
+
+describe("takeSignupAttempt", () => {
+  it("allows the 10th sign-up from one IP and refuses the 11th", async () => {
+    vi.mocked(db.loginAttempt.count).mockResolvedValueOnce(9);
+    await takeSignupAttempt("1.2.3.4");
+    expect(db.loginAttempt.create).toHaveBeenCalledWith({ data: { key: "signup:1.2.3.4" } });
+
+    vi.mocked(db.loginAttempt.count).mockResolvedValueOnce(10);
+    await expect(takeSignupAttempt("1.2.3.4")).rejects.toMatchObject({ code: "RATE_LIMITED" });
   });
 });
