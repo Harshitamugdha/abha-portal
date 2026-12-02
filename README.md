@@ -57,27 +57,55 @@ second it lapses. The rules are in [`src/server/auth/authorize.ts`](src/server/a
 | Tests | Vitest: the full `authorize()` policy matrix, consent engine, login and OTP limits, contract schemas (`npm run check` runs typecheck, lint and tests) |
 
 ## Run it
-See [`QUICKSTART.md`](QUICKSTART.md). Short version:
+### 1. You need
+| Tool | Version | Check |
+|---|---|---|
+| Node | **22 LTS** (Prisma 7 needs 20.19 or newer) | `node -v` |
+| npm | 10+ | `npm -v` |
+| PostgreSQL | 16+, local or a free cloud database (Neon, Supabase) | `psql --version` |
+
+On Windows use PowerShell or Git Bash, not `cmd`.
+
+### 2. Install
 ```bash
+git clone <repo-url> abha-portal
+cd abha-portal
 npm install
-cp .env.example .env          # set DATABASE_URL + JWT_SECRET
-npm run db:reset              # migrate + seed the demo personas
+cp .env.example .env
+```
+In `.env`, set `DATABASE_URL` to your Postgres connection string and `JWT_SECRET` to 32+ random
+characters (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`).
+
+### 3. Database and start
+```bash
+npm run db:reset              # drop, migrate and seed the demo data (safe to run any time)
 npm run dev                   # http://localhost:3000
 ```
-Sign in as patient **Asha**: ABHA `91-1000-0000-0001`, OTP `123456`.
-Staff sign in at `/staff/login` with password `Demo@1234`: `kavya@citygen.test` (doctor),
-`counter@greencross.test` (pharmacy), `desk@precision.test` (lab), `admin@portal.test` (admin).
-
 Already have a database? After pulling new code, run `npx prisma migrate deploy` and
 `npx prisma generate`, then restart `npm run dev`.
 
-## Documentation
-- [`QUICKSTART.md`](QUICKSTART.md): set up and run the portal
-- [`CONTRIBUTING.md`](CONTRIBUTING.md): how the team works
-- [`CHANGELOG.md`](CHANGELOG.md): what changed and when
-- `README.md` in [`src/app/`](src/app/README.md), [`src/server/`](src/server/README.md) and
-  [`src/contracts/`](src/contracts/README.md): the rules for each folder. The data shapes live in
-  `src/contracts/` (Zod).
+### 4. Demo logins
+| As | Page | Credentials |
+|---|---|---|
+| Asha (patient) | `/login` | ABHA `91-1000-0000-0001` or `asha.verma@abdm`, OTP `123456` |
+| Dr Kavya (doctor) | `/staff/login` | `kavya@citygen.test` / `Demo@1234` |
+| Pharmacy | `/staff/login` | `counter@greencross.test` / `Demo@1234` |
+| Lab | `/staff/login` | `desk@precision.test` / `Demo@1234` |
+| Admin | `/staff/login` | `admin@portal.test` / `Demo@1234` |
+
+Use a second browser profile for staff so the patient stays logged in.
+
+### 5. Check
+```bash
+npm run check                 # typecheck + lint + tests
+```
+
+### Common problems
+| Symptom | Fix |
+|---|---|
+| `PrismaClientInitializationError` or "env var not found" | Check `.env` exists and `prisma.config.ts` imports `dotenv/config` |
+| Password login fails after pulling | Run `npx prisma migrate deploy` and `npx prisma generate`, then restart |
+| Styles not applying | Restart `npm run dev` |
 
 ## Team
 | | Area |
