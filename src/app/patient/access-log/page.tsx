@@ -15,6 +15,7 @@ const ACTION_LABELS: Record<string, string> = {
   "file:read": "Opened a file",
   "record:create:clinical": "Added a record",
   "labOrder:create": "Ordered a lab test",
+  "labOrder:list:lab": "Viewed a lab order",
   "labResult:upload": "Uploaded a lab result",
   "consent:request": "Asked for access",
   "consent:list": "Checked their consent",

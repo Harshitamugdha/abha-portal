@@ -4,10 +4,8 @@ import Link from "next/link";
 import { T } from "@/i18n/t";
 
 export default function RecordsError({
-  error,
   reset,
 }: {
-  error: Error & { digest?: string };
   reset: () => void;
 }) {
   return (
@@ -22,7 +20,7 @@ export default function RecordsError({
       <div className="container dashboard">
         <div className="alert-panel" role="alert">
           <p className="error font-medium mb-2"><T>Something went wrong while retrieving records.</T></p>
-          <p className="text-sm muted mb-4"><T>{error.message || "Please try again in a few moments."}</T></p>
+          <p className="text-sm muted mb-4"><T>Please try again in a few moments.</T></p>
           <div className="row" style={{ gap: "10px" }}>
             <button onClick={reset} className="btn btn-accent">
               <T>Try again</T>

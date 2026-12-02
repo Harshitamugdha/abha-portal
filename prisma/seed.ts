@@ -19,6 +19,7 @@ function daysFromNow(days: number) {
 
 async function clearDatabase() {
   await db.otpTransaction.deleteMany();
+  await db.loginAttempt.deleteMany();
   await db.auditLog.deleteMany();
   await db.consentGrant.deleteMany();
   await db.labOrder.deleteMany();

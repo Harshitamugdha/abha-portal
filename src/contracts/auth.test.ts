@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AbhaOtpRequest, AbhaVerifyRequest, StaffLoginRequest, StaffRegisterRequest } from "./auth";
+import { AbhaOtpRequest, AbhaVerifyRequest, StaffLoginRequest, PatientRegisterRequest, StaffRegisterRequest } from "./auth";
 
 describe("AbhaOtpRequest", () => {
   it("accepts anything typed into the ABHA box", () => {
@@ -60,5 +60,28 @@ describe("StaffLoginRequest", () => {
 
   it("rejects something that isn't an email", () => {
     expect(StaffLoginRequest.safeParse({ email: "kavya", password: "x" }).success).toBe(false);
+  });
+});
+
+describe("new passwords fit in bcrypt's 72 bytes", () => {
+  const staff = { name: "Dr New", email: "new@x.test", role: "LAB", institutionId: "inst-precision" };
+
+  it("allows 72 letters and refuses 73", () => {
+    expect(StaffRegisterRequest.safeParse({ ...staff, password: "a".repeat(72) }).success).toBe(true);
+    expect(StaffRegisterRequest.safeParse({ ...staff, password: "a".repeat(73) }).success).toBe(false);
+  });
+
+  it("counts bytes, not letters: 25 Hindi letters are 75 bytes", () => {
+    expect(StaffRegisterRequest.safeParse({ ...staff, password: "क".repeat(24) }).success).toBe(true);
+    expect(StaffRegisterRequest.safeParse({ ...staff, password: "क".repeat(25) }).success).toBe(false);
+  });
+});
+
+describe("date of birth", () => {
+  const base = { fullName: "New Person", gender: "F", mobile: "9876543210", password: "Passw0rd!" };
+
+  it("refuses a birth year before 1900", () => {
+    expect(PatientRegisterRequest.safeParse({ ...base, dob: "1899-12-31" }).success).toBe(false);
+    expect(PatientRegisterRequest.safeParse({ ...base, dob: "1900-01-01" }).success).toBe(true);
   });
 });

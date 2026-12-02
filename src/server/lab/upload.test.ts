@@ -105,6 +105,9 @@ describe("uploadLabResultRecord", () => {
       code: "CONFLICT",
     });
 
+    expect(authorize).toHaveBeenCalledTimes(1);
+    expect(authorize).toHaveBeenCalledWith(labUser, "labOrder:list:lab", expect.anything());
+
     expect(storage.put).not.toHaveBeenCalled();
     expect(db.$transaction).not.toHaveBeenCalled();
   });
@@ -281,6 +284,8 @@ describe("uploadLabResultRecord", () => {
       },
     });
 
+    expect(authorize).toHaveBeenCalledTimes(1);
+    expect(authorize).toHaveBeenCalledWith(labUser, "labResult:upload", expect.anything());
     expect(record.id).toBe("rec-lab-123");
     expect(record.authorId).toBe(labUser.id);
     expect(record.institutionId).toBe("inst-precision");

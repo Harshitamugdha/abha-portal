@@ -3,10 +3,8 @@
 import Link from "next/link";
 
 export default function DoctorPatientsError({
-  error,
   reset,
 }: {
-  error: Error & { digest?: string };
   reset: () => void;
 }) {
   return (
@@ -22,7 +20,7 @@ export default function DoctorPatientsError({
         <div className="alert-panel" role="alert">
           <p className="error font-medium mb-2">Something went wrong while searching for the patient.</p>
           <p className="text-sm muted mb-4">
-            {error.message || "Please try again in a few moments."}
+            Please try again in a few moments.
           </p>
           <div className="row" style={{ gap: "10px" }}>
             <button onClick={reset} className="btn btn-accent">

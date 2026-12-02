@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { PrescriptionItem, ShareCode } from "./clinical";
-import { Id, IsoDateTime, PageQuery, RecordType } from "./shared";
+import { Id, IsoDateTime, PageQuery, PastDateTime, RecordType } from "./shared";
 
 export const PrescriptionDetail = z.object({
   items: z.array(PrescriptionItem).min(1).max(10),
@@ -39,7 +39,7 @@ export type RecordListQuery = z.infer<typeof RecordListQuery>;
 
 export const DocumentUpload = z.object({
   title: z.string().trim().min(1).max(200),
-  occurredAt: IsoDateTime,
+  occurredAt: PastDateTime,
   institutionId: Id,
 });
 export type DocumentUpload = z.infer<typeof DocumentUpload>;

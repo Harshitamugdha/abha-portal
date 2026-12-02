@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { formatIST } from "@/contracts/format";
-import type { LabOrderStatus } from "@/contracts/shared";
+import { PageQuery, type LabOrderStatus } from "@/contracts/shared";
 import { PageHead } from "@/components/ui/page-head";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TopBar } from "@/components/ui/top-bar";
@@ -44,7 +44,10 @@ export default async function LabDashboardPage({ searchParams }: PageProps) {
   }
 
   const params = await searchParams;
-  const rawStatus = (params.status || "").toUpperCase();
+  let rawStatus = "";
+  if (typeof params.status === "string") {
+    rawStatus = params.status.toUpperCase();
+  }
 
   // Status defaults to PENDING if not specified
   let selectedFilter: "PENDING" | "COMPLETED" | "CANCELLED" | "ALL" = "PENDING";
@@ -61,7 +64,11 @@ export default async function LabDashboardPage({ searchParams }: PageProps) {
     queryStatus = "CANCELLED";
   }
 
-  const pageNum = Math.max(1, Number(params.page) || 1);
+  let pageNum = 1;
+  const pageCheck = PageQuery.safeParse({ page: params.page });
+  if (pageCheck.success) {
+    pageNum = pageCheck.data.page;
+  }
 
   const ordersPage = await listLabOrders(user, {
     status: queryStatus,

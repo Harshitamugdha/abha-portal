@@ -216,3 +216,11 @@ model OtpTransaction {
 
   @@index([rateKey, createdAt])
 }
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}

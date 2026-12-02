@@ -167,3 +167,11 @@ describe("InstitutionCreate and Update", () => {
     expect(InstitutionUpdate.safeParse(update).success).toBe(true);
   });
 });
+
+describe("InstitutionCreate blanks", () => {
+  it("refuses a name or city made only of spaces, and trims the rest", () => {
+    expect(InstitutionCreate.safeParse({ name: "   ", type: "LAB", city: "Pune" }).success).toBe(false);
+    expect(InstitutionCreate.safeParse({ name: "Lab", type: "LAB", city: " " }).success).toBe(false);
+    expect(InstitutionCreate.parse({ name: " Lab ", type: "LAB", city: " Pune " }).name).toBe("Lab");
+  });
+});

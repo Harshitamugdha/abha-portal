@@ -4,7 +4,7 @@ import { PageHead } from "@/components/ui/page-head";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TopBar } from "@/components/ui/top-bar";
 import { formatIST } from "@/contracts/format";
-import type { AuditOutcome } from "@/contracts/shared";
+import { Id, PageQuery, type AuditOutcome } from "@/contracts/shared";
 import { queryAudit } from "@/server/admin/admin";
 import { getSession } from "@/server/auth/session";
 import { ADMIN_LINKS } from "../admin-links";
@@ -34,15 +34,25 @@ function readOutcome(value: string | undefined): AuditOutcome | undefined {
 }
 
 function readPage(value: string | undefined) {
-  const page = Number(value);
-  if (Number.isInteger(page) && page > 0) {
-    return page;
+  const check = PageQuery.safeParse({ page: value });
+  if (check.success) {
+    return check.data.page;
   }
   return 1;
 }
 
 function readDay(value: string | undefined) {
-  if (value && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return undefined;
+  }
+  if (isNaN(new Date(value).getTime())) {
+    return undefined;
+  }
+  return value;
+}
+
+function readId(value: string | undefined) {
+  if (Id.safeParse(value).success) {
     return value;
   }
   return undefined;
@@ -92,8 +102,8 @@ export default async function AdminAuditPage(props: PageProps<"/admin/audit">) {
   const searchParams = await props.searchParams;
   const filters: Filters = {
     outcome: readOutcome(text(searchParams.outcome)),
-    patientId: text(searchParams.patientId),
-    actorId: text(searchParams.actorId),
+    patientId: readId(text(searchParams.patientId)),
+    actorId: readId(text(searchParams.actorId)),
     from: readDay(text(searchParams.from)),
     to: readDay(text(searchParams.to)),
   };
@@ -192,7 +202,11 @@ export default async function AdminAuditPage(props: PageProps<"/admin/audit">) {
                         <td>
                           <code>{entry.action}</code>
                         </td>
-                        <td>{entry.resourceType}</td>
+                        <td>
+                          {entry.resourceType}
+                          <br />
+                          <code>{entry.resourceId}</code>
+                        </td>
                         <td>{entry.patientId ? <code>{entry.patientId}</code> : <span className="muted">None</span>}</td>
                         <td>{entry.reason || <span className="muted">None</span>}</td>
                       </tr>

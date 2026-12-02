@@ -6,7 +6,7 @@ import { ApiError } from "@/server/http";
 import type { AbhaProvider, OtpSender, OtpStore } from "./types";
 
 const TXN_LIFETIME_MS = 5 * 60 * 1000;
-const MAX_WRONG_ATTEMPTS = 3;
+const MAX_ATTEMPTS = 3;
 const MAX_REQUESTS = 3;
 const REQUEST_WINDOW_MS = 10 * 60 * 1000;
 
@@ -83,18 +83,13 @@ export class MockAbhaProvider implements AbhaProvider {
     }
 
     const now = new Date();
-    await this.checkRateLimit(rateKey, now);
-
     let otp = demoOtp();
-    let emailed = false;
-    if (person && person.email && this.parts.sender.isConfigured()) {
+    if (canEmail) {
       otp = this.parts.makeOtp();
-      await this.parts.sender.send(person.email, otp);
-      emailed = true;
     }
 
     const txnId = randomUUID();
-    await this.parts.store.create({
+    const txn = {
       id: txnId,
       rateKey: rateKey,
       abhaNumber: abhaNumber,
@@ -103,7 +98,18 @@ export class MockAbhaProvider implements AbhaProvider {
       wrongAttempts: 0,
       usedAt: null,
       createdAt: now,
-    });
+    };
+    const windowStart = new Date(now.getTime() - REQUEST_WINDOW_MS);
+    const allowed = await this.parts.store.createIfAllowed(txn, windowStart, MAX_REQUESTS);
+    if (!allowed) {
+      throw new ApiError("RATE_LIMITED");
+    }
+
+    let emailed = false;
+    if (person && person.email && canEmail) {
+      await this.parts.sender.send(person.email, otp);
+      emailed = true;
+    }
 
     const reply: AbhaOtpResponse = {
       txnId: txnId,
@@ -122,12 +128,16 @@ export class MockAbhaProvider implements AbhaProvider {
     }
 
     const now = new Date();
-    if (txn.usedAt || txn.wrongAttempts >= MAX_WRONG_ATTEMPTS || now >= txn.expiresAt) {
+    if (now >= txn.expiresAt) {
+      throw new ApiError("OTP_INVALID");
+    }
+
+    const mayTry = await this.parts.store.takeAttempt(txnId, MAX_ATTEMPTS);
+    if (!mayTry) {
       throw new ApiError("OTP_INVALID");
     }
 
     if (txn.abhaNumber === null || !sameHash(hashOtp(txnId, otp), txn.otpHash)) {
-      await this.parts.store.addWrongAttempt(txnId);
       throw new ApiError("OTP_INVALID");
     }
 
@@ -151,14 +161,6 @@ export class MockAbhaProvider implements AbhaProvider {
       dob: person.dob.toISOString().slice(0, 10),
       gender: person.gender,
     };
-  }
-
-  async checkRateLimit(rateKey: string, now: Date) {
-    const since = new Date(now.getTime() - REQUEST_WINDOW_MS);
-    const recent = await this.parts.store.countSince(rateKey, since);
-    if (recent >= MAX_REQUESTS) {
-      throw new ApiError("RATE_LIMITED");
-    }
   }
 }
 

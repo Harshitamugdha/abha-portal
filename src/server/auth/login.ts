@@ -5,6 +5,7 @@ import { parseAbhaInput, type AbhaInput } from "@/contracts/format";
 import { db } from "@/server/db";
 import { ApiError } from "@/server/http";
 import { getAbhaProvider } from "./abha";
+import { clearLoginAttempts, takeLoginAttempt } from "./login-limit";
 import { toSessionUser } from "./session";
 
 const WRONG_ABHA_LOGIN = "ABHA or password is wrong. If you have no password, log in with OTP.";
@@ -43,6 +44,13 @@ export async function loginWithAbhaPassword(abha: string, password: string) {
   }
 
   const profile = await findProfileWithUser(input);
+
+  let attemptKey = "abha:" + input.value;
+  if (profile) {
+    attemptKey = "abha:" + profile.abhaNumber;
+  }
+  await takeLoginAttempt(attemptKey);
+
   if (!profile || !profile.user.passwordHash) {
     throw new ApiError("UNAUTHENTICATED", WRONG_ABHA_LOGIN);
   }
@@ -52,10 +60,14 @@ export async function loginWithAbhaPassword(abha: string, password: string) {
     throw new ApiError("UNAUTHENTICATED", WRONG_ABHA_LOGIN);
   }
 
+  await clearLoginAttempts(attemptKey);
   return toSessionUser(profile.user);
 }
 
 export async function loginStaff(email: string, password: string) {
+  const attemptKey = "staff:" + email.toLowerCase();
+  await takeLoginAttempt(attemptKey);
+
   const user = await db.user.findUnique({
     where: { email: email.toLowerCase() },
     include: { memberships: true },
@@ -69,6 +81,8 @@ export async function loginStaff(email: string, password: string) {
   if (!passwordMatches) {
     throw new ApiError("UNAUTHENTICATED", "Email or password is wrong.");
   }
+
+  await clearLoginAttempts(attemptKey);
 
   if (!user.verified) {
     throw new ApiError("STAFF_UNVERIFIED");

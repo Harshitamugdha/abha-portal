@@ -1,6 +1,6 @@
 import "server-only";
 import { Readable } from "node:stream";
-import type { SessionUser } from "@/contracts/shared";
+import { Id, type SessionUser } from "@/contracts/shared";
 import { authorize } from "@/server/auth/authorize";
 import { db } from "@/server/db";
 import { ApiError } from "@/server/http";
@@ -16,6 +16,10 @@ export async function getFileStream(
   user: SessionUser,
   fileId: string,
 ): Promise<FileStreamResult> {
+  if (!Id.safeParse(fileId).success) {
+    throw new ApiError("NOT_FOUND", "File not found");
+  }
+
   const file = await db.fileObject.findUnique({
     where: { id: fileId },
     select: {

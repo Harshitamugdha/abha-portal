@@ -8,10 +8,11 @@ import { formatIST } from "@/contracts/format";
 
 type DispenseFormProps = {
   recordId: string;
+  shareCode: string;
   dispensedAt: string | null;
 };
 
-export function DispenseForm({ recordId, dispensedAt }: DispenseFormProps) {
+export function DispenseForm({ recordId, shareCode, dispensedAt }: DispenseFormProps) {
   const router = useRouter();
   const showToast = useToast();
   const [isPending, startTransition] = useTransition();
@@ -30,7 +31,7 @@ export function DispenseForm({ recordId, dispensedAt }: DispenseFormProps) {
   function handleDispense() {
     setErrorMsg(null);
     startTransition(async () => {
-      const res = await dispensePrescription({ recordId });
+      const res = await dispensePrescription({ recordId: recordId, shareCode: shareCode });
       if (res.ok) {
         showToast("Marked as dispensed.");
         setSuccessDate(res.data.dispensedAt);

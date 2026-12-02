@@ -33,6 +33,12 @@ export function PatientViewer({
   abhaNumberMasked,
 }: PatientViewerProps) {
   const [filters, setFilters] = useState<RecordFilters>({});
+  const [page, setPage] = useState(1);
+
+  function changeFilters(newFilters: RecordFilters) {
+    setFilters(newFilters);
+    setPage(1);
+  }
 
   // 1. Fetch live records for this patient
   const {
@@ -41,14 +47,14 @@ export function PatientViewer({
     isLoading: recordsLoading,
     refetch: refetchRecords,
   } = useQuery<Page<RecordDTO>, ViewerError>({
-    queryKey: ["records", patientId, filters],
+    queryKey: ["records", patientId, filters, page],
     queryFn: async () => {
       const searchParams = new URLSearchParams();
       if (filters.type) searchParams.set("type", filters.type);
       if (filters.institutionId) searchParams.set("institutionId", filters.institutionId);
 
-      const qs = searchParams.toString();
-      const url = `/api/v1/patients/${encodeURIComponent(patientId)}/records${qs ? `?${qs}` : ""}`;
+      searchParams.set("page", String(page));
+      const url = `/api/v1/patients/${encodeURIComponent(patientId)}/records?${searchParams.toString()}`;
       const res = await fetch(url, { cache: "no-store" });
 
       if (!res.ok) {
@@ -96,6 +102,27 @@ export function PatientViewer({
     activeConsent.status === "GRANTED" &&
     activeConsent.displayStatus === "GRANTED";
 
+  const isFiltered = filters.type !== undefined;
+  const userChoseAView = isFiltered || page > 1;
+  let showFilters = state === "records";
+  if (userChoseAView && (state === "empty" || state === "loading")) {
+    showFilters = true;
+  }
+
+  let allRecordsLabel = "All records";
+  let lastPage = 1;
+  if (recordsData) {
+    lastPage = Math.max(1, Math.ceil(recordsData.total / recordsData.pageSize));
+    if (!isFiltered) {
+      allRecordsLabel = `All records (${recordsData.total})`;
+    }
+  }
+
+  let emptyMessage = "No records in the scopes you have access to.";
+  if (isFiltered) {
+    emptyMessage = "No records of this type that you have access to.";
+  }
+
   return (
     <div className="space-y-6">
       {/* Patient Header Summary */}
@@ -110,7 +137,7 @@ export function PatientViewer({
           }}
         >
           <div>
-            <h1 className="text-xl font-bold">{patientName}</h1>
+            <h2 className="text-xl font-bold">{patientName}</h2>
             <p className="text-sm muted">
               ABHA: <span className="font-mono">{abhaNumberMasked}</span>
             </p>
@@ -138,11 +165,19 @@ export function PatientViewer({
               Order lab test
             </Link>
             <Link
-              href={`/doctor/patients/${encodeURIComponent(patientId)}/request-consent`}
-              className="btn btn-small"
+              href={`/doctor/patients/${encodeURIComponent(patientId)}/my-records`}
+              className="btn btn-secondary btn-small"
             >
-              Request consent
+              Records you wrote
             </Link>
+            {!isConsentActive && (
+              <Link
+                href={`/doctor/patients/${encodeURIComponent(patientId)}/request-consent`}
+                className="btn btn-small"
+              >
+                Request consent
+              </Link>
+            )}
           </div>
         </div>
       </div>
@@ -170,17 +205,13 @@ export function PatientViewer({
               )}
             </div>
           </div>
-          <Link
-            href={`/doctor/patients/${encodeURIComponent(patientId)}/request-consent`}
-            className="accent-link"
-          >
-            Ask for more record types
-          </Link>
+          <p className="text-sm muted">
+            To see other record types, ask the patient to revoke this access, then send a new request.
+          </p>
         </aside>
       )}
 
-      {/* Type filters when consented and records exist */}
-      {state === "records" && (
+      {showFilters && (
         <div
           className="row"
           style={{ gap: "8px", flexWrap: "wrap", alignItems: "center" }}
@@ -188,17 +219,17 @@ export function PatientViewer({
           <span className="muted">Show:</span>
           <button
             type="button"
-            onClick={() => setFilters({})}
+            onClick={() => changeFilters({})}
             className={`btn btn-small ${!filters.type ? "btn-accent" : "btn-secondary"}`}
           >
-            All records ({recordsData?.total ?? 0})
+            {allRecordsLabel}
           </button>
           {(["LAB_REPORT", "PRESCRIPTION", "ENCOUNTER", "DOCUMENT"] as const).map(
             (t) => (
               <button
                 key={t}
                 type="button"
-                onClick={() => setFilters({ type: t })}
+                onClick={() => changeFilters({ type: t })}
                 className={`btn btn-small ${
                   filters.type === t ? "btn-accent" : "btn-secondary"
                 }`}
@@ -220,7 +251,7 @@ export function PatientViewer({
       )}
 
       {state === "empty" && (
-        <EmptyState message="No records in the scopes you have access to." />
+        <EmptyState message={emptyMessage} />
       )}
 
       {state === "records" && (
@@ -241,6 +272,30 @@ export function PatientViewer({
             </section>
           ))}
         </div>
+      )}
+
+      {state === "records" && lastPage > 1 && (
+        <nav className="row" aria-label="Pages">
+          <button
+            type="button"
+            className="btn btn-secondary btn-small"
+            disabled={page === 1}
+            onClick={() => setPage(page - 1)}
+          >
+            Newer
+          </button>
+          <span className="muted">
+            Page {page} of {lastPage}
+          </span>
+          <button
+            type="button"
+            className="btn btn-secondary btn-small"
+            disabled={page >= lastPage}
+            onClick={() => setPage(page + 1)}
+          >
+            Older
+          </button>
+        </nav>
       )}
 
       {state === "error" && (

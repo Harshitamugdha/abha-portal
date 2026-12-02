@@ -4,10 +4,8 @@ import Link from "next/link";
 import { T } from "@/i18n/t";
 
 export default function PatientError({
-  error,
   reset,
 }: {
-  error: Error & { digest?: string };
   reset: () => void;
 }) {
   return (
@@ -23,7 +21,7 @@ export default function PatientError({
         <div className="alert-panel" role="alert">
           <p className="error font-medium mb-2"><T>Unable to load patient dashboard.</T></p>
           <p className="text-sm mb-4">
-            <T>{error.message || "An unexpected error occurred while loading your account. Please try again."}</T>
+            <T>An unexpected error occurred while loading your account. Please try again.</T>
           </p>
           <div className="row" style={{ gap: "10px" }}>
             <button

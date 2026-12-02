@@ -19,11 +19,10 @@ export type OtpTxn = {
 };
 
 export interface OtpStore {
-  create(txn: OtpTxn): Promise<void>;
+  createIfAllowed(txn: OtpTxn, since: Date, maxRequests: number): Promise<boolean>;
   find(id: string): Promise<OtpTxn | null>;
-  addWrongAttempt(id: string): Promise<void>;
+  takeAttempt(id: string, maxAttempts: number): Promise<boolean>;
   markUsed(id: string, at: Date): Promise<boolean>;
-  countSince(rateKey: string, since: Date): Promise<number>;
 }
 
 export interface OtpSender {

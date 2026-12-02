@@ -8,12 +8,14 @@ vi.mock("@/server/auth/authorize", () => ({
 
 vi.mock("@/server/db", () => ({
   db: {
+    institution: { findUnique: vi.fn() },
     $transaction: vi.fn(),
   },
 }));
 
 vi.mock("./storage", () => ({
   put: vi.fn(),
+  remove: vi.fn(),
 }));
 
 import { authorize } from "@/server/auth/authorize";
@@ -39,6 +41,7 @@ describe("upload data function: createDocumentRecord", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(db.institution.findUnique).mockResolvedValue({ id: "inst-sunrise" } as never);
   });
 
   it("a non-patient gets FORBIDDEN", async () => {
@@ -64,6 +67,29 @@ describe("upload data function: createDocumentRecord", () => {
 
     expect(storage.put).not.toHaveBeenCalled();
     expect(db.$transaction).not.toHaveBeenCalled();
+  });
+
+  const upload = {
+    upload: { title: "Report", occurredAt: "2026-10-28T06:30:00.000Z", institutionId: "inst-sunrise" },
+    buffer: Buffer.from("%PDF-1.4 test"),
+    mimeType: "application/pdf" as const,
+  };
+
+  it("an unknown institution gives VALIDATION_FAILED before any bytes are stored", async () => {
+    vi.mocked(authorize).mockResolvedValueOnce({ allowed: true, reason: "OWNER" });
+    vi.mocked(db.institution.findUnique).mockResolvedValueOnce(null);
+
+    await expect(createDocumentRecord(patientUser, upload)).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    expect(storage.put).not.toHaveBeenCalled();
+  });
+
+  it("removes the stored bytes when the transaction fails", async () => {
+    vi.mocked(authorize).mockResolvedValueOnce({ allowed: true, reason: "OWNER" });
+    vi.mocked(storage.put).mockResolvedValueOnce("file-key-9.pdf");
+    vi.mocked(db.$transaction).mockRejectedValueOnce(new Error("database down"));
+
+    await expect(createDocumentRecord(patientUser, upload)).rejects.toThrow("database down");
+    expect(storage.remove).toHaveBeenCalledWith("file-key-9.pdf");
   });
 
   it("one transaction creates both rows with authorId null and type DOCUMENT", async () => {

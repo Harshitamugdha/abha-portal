@@ -6,34 +6,38 @@ export function parseIstDate(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return "";
 
-  // YYYY-MM-DD
+  let withZone = trimmed;
   if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
-    return new Date(`${trimmed}T12:00:00+05:30`).toISOString();
-  }
-  // YYYY-MM-DDTHH:mm
-  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(trimmed)) {
-    return new Date(`${trimmed}:00+05:30`).toISOString();
-  }
-  // YYYY-MM-DDTHH:mm:ss
-  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(trimmed)) {
-    return new Date(`${trimmed}+05:30`).toISOString();
+    withZone = trimmed + "T12:00:00+05:30";
+  } else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(trimmed)) {
+    withZone = trimmed + ":00+05:30";
+  } else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(trimmed)) {
+    withZone = trimmed + "+05:30";
   }
 
-  const d = new Date(trimmed);
+  const d = new Date(withZone);
   if (!isNaN(d.getTime())) {
     return d.toISOString();
   }
   return trimmed;
 }
 
-function normalizeDate(val: string | null | undefined, endOfDay = false): string | undefined {
-  if (!val) return undefined;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
-    const d = new Date(val);
-    if (isNaN(d.getTime())) return val;
-    return endOfDay ? `${val}T23:59:59.999Z` : `${val}T00:00:00.000Z`;
+function dayToIso(day: string, time: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+    return day;
   }
-  return val;
+  if (isNaN(new Date(day).getTime())) {
+    return day;
+  }
+  return new Date(day + "T" + time + "+05:30").toISOString();
+}
+
+export function startOfDayIST(day: string): string {
+  return dayToIso(day, "00:00:00.000");
+}
+
+export function endOfDayIST(day: string): string {
+  return dayToIso(day, "23:59:59.999");
 }
 
 export function parseRecordListParams(
@@ -94,11 +98,11 @@ export function parseRecordListParams(
   }
 
   if (rawFrom) {
-    input.from = normalizeDate(rawFrom, false);
+    input.from = startOfDayIST(rawFrom);
   }
 
   if (rawTo) {
-    input.to = normalizeDate(rawTo, true);
+    input.to = endOfDayIST(rawTo);
   }
 
   if (rawPage !== undefined && rawPage !== null && rawPage !== "") {
