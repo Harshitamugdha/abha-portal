@@ -34,7 +34,7 @@ request ─▶ proxy.ts (logged in? right area?) ─▶ authorize(user, action, 
 `authorize()` is the single security boundary. A doctor's read is allowed only if they authored
 the record, or a consent grant for that patient is `GRANTED`, inside `validFrom … validTo`, and
 covers the record's type. Expiry is checked at read time, so a lapsed consent stops working the
-second it lapses. Details: [`docs/architecture/README.md`](docs/architecture/README.md).
+second it lapses. The rules are in [`src/server/auth/authorize.ts`](src/server/auth/authorize.ts).
 
 ## Security protections
 | Protection | Detail |
@@ -72,8 +72,12 @@ Already have a database? After pulling new code, run `npx prisma migrate deploy`
 `npx prisma generate`, then restart `npm run dev`.
 
 ## Documentation
-Start at [`docs/README.md`](docs/README.md). The master plan is
-[`docs/00_MASTER_PLAN.md`](docs/00_MASTER_PLAN.md).
+- [`QUICKSTART.md`](QUICKSTART.md): set up and run the portal
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): how the team works
+- [`CHANGELOG.md`](CHANGELOG.md): what changed and when
+- `README.md` in [`src/app/`](src/app/README.md), [`src/server/`](src/server/README.md) and
+  [`src/contracts/`](src/contracts/README.md): the rules for each folder. The data shapes live in
+  `src/contracts/` (Zod).
 
 ## Team
 | | Area |
