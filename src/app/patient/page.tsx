@@ -25,11 +25,18 @@ function splitByStatus(consents: ConsentDTO[]) {
   return { waiting: waiting, activeCount: activeCount };
 }
 
-export default async function PatientHomePage() {
+type PatientHomeProps = {
+  searchParams: Promise<{ delete?: string }>;
+};
+
+export default async function PatientHomePage(props: PatientHomeProps) {
   const user = await getSession();
   if (!user) {
     redirect("/login");
   }
+
+  const searchParams = await props.searchParams;
+  const openDelete = searchParams.delete === "1";
 
   const consents = await listConsents(user, { page: 1, pageSize: 50 });
   const accessLog = await listMyAccessLog(user, { page: 1, pageSize: 1 });
@@ -125,7 +132,7 @@ export default async function PatientHomePage() {
               <T>Delete account</T>
             </h2>
             <p className="muted"><T>Permanently remove your account and everything stored in it.</T></p>
-            <DeleteAccount />
+            <DeleteAccount key={String(openDelete)} startOpen={openDelete} />
           </section>
         </div>
       </main>

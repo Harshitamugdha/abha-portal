@@ -123,6 +123,7 @@ body {
 .topbar-user {
   margin-left: auto;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 8px 0;

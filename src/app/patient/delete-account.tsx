@@ -8,11 +8,11 @@ import { useT } from "@/i18n/language-provider";
 
 const NETWORK_ERROR = "Could not reach the server. Check your connection and try again.";
 
-export function DeleteAccount() {
+export function DeleteAccount({ startOpen }: { startOpen: boolean }) {
   const router = useRouter();
   const t = useT();
   const showToast = useToast();
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState(startOpen);
   const [typed, setTyped] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -63,6 +63,7 @@ export function DeleteAccount() {
           type="text"
           value={typed}
           autoComplete="off"
+          autoFocus
           onChange={(event) => setTyped(event.target.value)}
         />
       </label>
