@@ -7,6 +7,7 @@ import { listMyAccessLog } from "@/server/audit/queries";
 import { getSession } from "@/server/auth/session";
 import { listConsents } from "@/server/consent/engine";
 import { listPatientRecords } from "@/server/records/list";
+import { DeleteAccount } from "./delete-account";
 import { PATIENT_LINKS } from "./patient-links";
 import { T } from "@/i18n/t";
 
@@ -117,6 +118,14 @@ export default async function PatientHomePage() {
                 <span className="muted"><T>Every look at your records, including refused ones.</T></span>
               </Link>
             </div>
+          </section>
+
+          <section aria-labelledby="delete-account">
+            <h2 id="delete-account" className="section-title">
+              <T>Delete account</T>
+            </h2>
+            <p className="muted"><T>Permanently remove your account and everything stored in it.</T></p>
+            <DeleteAccount />
           </section>
         </div>
       </main>
