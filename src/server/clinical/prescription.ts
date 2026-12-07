@@ -9,10 +9,6 @@ import { ApiError } from "@/server/http";
 export const SHARE_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const MAX_SHARE_CODE_RETRIES = 5;
 
-/**
- * Generates a 6-character share code using characters from
- * ABCDEFGHJKLMNPQRSTUVWXYZ23456789 via crypto.randomInt (not Math.random).
- */
 export function generateShareCode(): string {
   let code = "";
   for (let i = 0; i < 6; i++) {
@@ -28,13 +24,6 @@ export type WritePrescriptionResult = {
 };
 export type PrescriptionResult = WritePrescriptionResult;
 
-/**
- * Writes a prescription for a patient:
- * 1. Validates input with Zod PrescriptionCreate
- * 2. Authorizes doctor with action "record:create:clinical" (kind: "patient")
- * 3. Creates HealthRecord (PRESCRIPTION) and Prescription within a transaction
- * 4. Retries up to 5 times outside failed transaction on Prisma P2002 unique constraint error
- */
 export async function writePrescription(
   user: SessionUser,
   input: PrescriptionCreate,
@@ -50,7 +39,6 @@ export async function writePrescription(
     throw new ApiError(decision.code, decision.reason);
   }
 
-  // Determine institution: single institution doctor automatically takes their institution
   let institutionId: string;
   if (user.institutionIds.length === 1) {
     institutionId = user.institutionIds[0];
@@ -111,11 +99,9 @@ export async function writePrescription(
             `Failed to generate a unique share code after ${MAX_SHARE_CODE_RETRIES} attempts.`,
           );
         }
-        // Unique code collision: retry with a new code outside the failed transaction
         continue;
       }
 
-      // Non-unique constraint errors: re-throw immediately
       throw err;
     }
   }

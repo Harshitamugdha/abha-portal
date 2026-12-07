@@ -9,10 +9,6 @@ export type ViewerData<T = unknown> = {
   items?: T[];
 } | null | undefined;
 
-/**
- * Pure helper deciding the doctor viewer state.
- * TRAPS §4: Checks error.code === 'CONSENT_REQUIRED' BEFORE inspecting data.
- */
 export function viewerState<T = unknown>(
   error: ViewerError,
   data: ViewerData<T>,

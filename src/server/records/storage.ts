@@ -6,14 +6,13 @@ import { ApiError } from "@/server/http";
 
 export type AllowedMimeType = "application/pdf" | "image/png" | "image/jpeg";
 
-export const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+export const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 export function detectMime(bytes: Uint8Array | Buffer): AllowedMimeType | null {
   if (!bytes || bytes.length < 3) {
     return null;
   }
 
-  // PDF: %PDF- (0x25 0x50 0x44 0x46 0x2D)
   if (
     bytes.length >= 5 &&
     bytes[0] === 0x25 &&
@@ -25,7 +24,6 @@ export function detectMime(bytes: Uint8Array | Buffer): AllowedMimeType | null {
     return "application/pdf";
   }
 
-  // PNG: 0x89 0x50 0x4E 0x47 0x0D 0x0A 0x1A 0x0A
   if (
     bytes.length >= 8 &&
     bytes[0] === 0x89 &&
@@ -40,7 +38,6 @@ export function detectMime(bytes: Uint8Array | Buffer): AllowedMimeType | null {
     return "image/png";
   }
 
-  // JPEG: 0xFF 0xD8 0xFF
   if (
     bytes.length >= 3 &&
     bytes[0] === 0xff &&

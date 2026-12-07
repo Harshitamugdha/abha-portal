@@ -73,7 +73,6 @@ export default async function PatientRecordsPage(props: PageProps) {
         </section>
 
         <div className="container dashboard">
-          {/* Plain GET Filter Form */}
           <form method="GET" action="/patient/records" className="card">
             <div className="row" style={{ gap: "16px", alignItems: "flex-end" }}>
               <label className="label" style={{ minWidth: "180px" }}>

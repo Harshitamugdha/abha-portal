@@ -15,10 +15,6 @@ export type PrescriptionDraft = {
   authorName?: string;
 };
 
-/**
- * Pure helper that prepends a pending prescription to the list
- * without mutating the original list, maintaining an isPending flag.
- */
 export function addPendingPrescription(
   list: readonly OptimisticPrescription[],
   draft: PrescriptionDraft,

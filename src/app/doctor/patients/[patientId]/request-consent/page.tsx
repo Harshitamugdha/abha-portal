@@ -18,7 +18,6 @@ export default async function RequestConsentPage({ params }: PageProps) {
     redirect("/staff/login");
   }
 
-  // Role check: Asha (patient) opening the form URL is redirected to /patient
   if (user.role === "PATIENT") {
     redirect("/patient");
   }
@@ -35,7 +34,6 @@ export default async function RequestConsentPage({ params }: PageProps) {
     notFound();
   }
 
-  // Doctor at multiple institutions (Part C): query institutions for selection
   let institutions: Array<{ id: string; name: string }> = [];
   if (user.institutionIds && user.institutionIds.length > 1) {
     institutions = await db.institution.findMany({
@@ -45,7 +43,6 @@ export default async function RequestConsentPage({ params }: PageProps) {
     });
   }
 
-  // Check if a request is already open
   const latest = await latestConsent(user, patientId).catch(() => null);
   const existingOpenRequest = latest && latest.status === "REQUESTED" ? latest : null;
 

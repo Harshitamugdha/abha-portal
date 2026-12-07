@@ -12,7 +12,6 @@ import { db } from "@/server/db";
 import { ApiError } from "@/server/http";
 
 export async function lookupPatient(user: SessionUser, abha: string): Promise<PatientLookupDTO> {
-  // Role check must apply even when the ABHA does not exist (a patient calling it gets FORBIDDEN either way).
   if (user.role !== "DOCTOR" || !user.verified) {
     const check = await authorize(user, "patient:lookup", { kind: "none" });
     if (!check.allowed) {

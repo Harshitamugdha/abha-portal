@@ -40,7 +40,6 @@ export function PatientViewer({
     setPage(1);
   }
 
-  // 1. Fetch live records for this patient
   const {
     data: recordsData,
     error: recordsError,
@@ -70,7 +69,6 @@ export function PatientViewer({
     retry: false,
   });
 
-  // 2. Fetch latest consent banner
   const { data: consentData } = useQuery<{ consent: ConsentDTO | null }>({
     queryKey: ["consent-latest", patientId],
     queryFn: async () => {
@@ -88,10 +86,8 @@ export function PatientViewer({
     retry: false,
   });
 
-  // 3. Compute viewer state in ONE pure helper checking error.code === 'CONSENT_REQUIRED' first (TRAPS §4)
   const state = viewerState(recordsError, recordsData, recordsLoading);
 
-  // 4. Memoize records grouped by institution (useMemo)
   const groupedRecords = useMemo(() => {
     return groupRecordsByInstitution(recordsData?.items || []);
   }, [recordsData?.items]);
@@ -125,7 +121,6 @@ export function PatientViewer({
 
   return (
     <div className="space-y-6">
-      {/* Patient Header Summary */}
       <div className="card">
         <div
           className="row"
@@ -182,7 +177,6 @@ export function PatientViewer({
         </div>
       </div>
 
-      {/* Small banner from /api/v1/consents/latest (scopes and valid until) */}
       {isConsentActive && (
         <aside
           className="notice row"
@@ -241,7 +235,6 @@ export function PatientViewer({
         </div>
       )}
 
-      {/* Main State Views */}
       {state === "loading" && (
         <LoadingCards />
       )}

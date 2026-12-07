@@ -20,15 +20,6 @@ import {
 import { actionError, handleActionError } from "@/server/http";
 import { parseIstDate } from "@/server/records/params";
 
-/**
- * Server Action for doctors to create prescriptions with an active share code.
- *
- * Sequence:
- * 1. requireSession() to guarantee authenticated context
- * 2. Zod validation with PrescriptionCreate schema
- * 3. writePrescription() handles clinical authorization, institution check, and atomic transaction with retry
- * 4. Cache revalidation on doctor and patient routes
- */
 export async function createPrescription(
   input: unknown,
 ): Promise<ActionResult<WritePrescriptionResult>> {
@@ -53,15 +44,6 @@ export async function createPrescription(
   }
 }
 
-/**
- * Server Action for doctors to create lab orders.
- *
- * Sequence:
- * 1. requireSession()
- * 2. Zod validation with LabOrderCreate schema
- * 3. writeLabOrder() validates lab institution type, trims tests, authorizes, and creates order
- * 4. Cache revalidation
- */
 export async function createLabOrder(
   input: unknown,
 ): Promise<ActionResult<LabOrderDTO>> {
@@ -85,15 +67,6 @@ export async function createLabOrder(
   }
 }
 
-/**
- * Server Action for doctors to record a clinical encounter visit.
- *
- * Sequence:
- * 1. requireSession()
- * 2. Convert IST date input to UTC ISO format and validate with EncounterCreate
- * 3. writeEncounter() checks authorization, assigns institution, and saves HealthRecord
- * 4. Cache revalidation on doctor and patient records
- */
 export async function createEncounter(
   input: unknown,
 ): Promise<ActionResult<RecordDTO>> {

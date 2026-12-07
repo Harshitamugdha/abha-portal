@@ -4,7 +4,6 @@ import { useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 export function DoctorQueryProvider({ children }: { children: ReactNode }) {
-  // QueryClient created with useState so leaving /doctor throws the cache away (TRAPS §14)
   const [queryClient] = useState(
     () =>
       new QueryClient({

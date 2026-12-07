@@ -19,20 +19,11 @@ type EncounterFormProps = {
   institutions: InstitutionChoice[];
 };
 
-/**
- * Records a clinical visit for the patient identified by `patientId`.
- * `patientName` is used in the confirmation, and `institutions` supplies
- * the available hospital choices when more than one institution is present.
- * The form validates required values, submits through the clinical action,
- * and switches to a saved-encounter summary when the action succeeds.
- */
-
 export function EncounterForm({
   patientId,
   patientName,
   institutions,
 }: EncounterFormProps) {
-  // Shift the current time to IST before formatting it for datetime-local.
   const now = new Date();
   const istOffset = 5.5 * 60 * 60 * 1000;
   const istTime = new Date(now.getTime() + istOffset);
@@ -44,21 +35,12 @@ export function EncounterForm({
   const [institutionId, setInstitutionId] = useState("");
 
   const showToast = useToast();
-  // Submission state and returned encounter data control pending feedback,
-  // validation/error alerts, and the success view.
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
   const [result, setResult] = useState<RecordDTO | null>(null);
 
   const hasMultipleInstitutions = institutions.length > 1;
-
-  /**
-   * Prevents the browser submit default, clears prior alerts, validates
-   * required values, and submits trimmed encounter details. Consent and
-   * validation responses receive specific messages; unexpected request
-   * failures are reported as network errors.
-   */
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -76,8 +58,6 @@ export function EncounterForm({
       return;
     }
 
-    // Mark the submission as pending so duplicate submissions are
-    // disabled while the clinical action runs.
     setIsPending(true);
     try {
       const res = await createEncounter({
@@ -88,8 +68,6 @@ export function EncounterForm({
         institutionId: hasMultipleInstitutions ? institutionId || undefined : undefined,
       });
 
-      // Give consent and validation failures actionable messages; preserve
-      // other action-provided errors when available.
       if (!res.ok) {
         if (res.error.code === "CONSENT_REQUIRED") {
           setFormError(
@@ -104,8 +82,6 @@ export function EncounterForm({
       }
 
       showToast("Visit recorded.");
-      // A successful action response replaces the form with a formatted
-      // saved-encounter summary.
       setResult(res.data);
     } catch {
       setFormError("An unexpected network error occurred.");
@@ -114,8 +90,6 @@ export function EncounterForm({
     }
   }
 
-  // The success state summarizes the saved record and offers return
-  // and repeat-entry actions.
   if (result) {
     return (
       <div className="form-card success-card form-narrow" role="status">
@@ -201,7 +175,6 @@ export function EncounterForm({
           </div>
         )}
 
-        {/* Title */}
         <div className="field">
           <label htmlFor="title" className="label">
             Visit title or main reason
@@ -222,7 +195,6 @@ export function EncounterForm({
           )}
         </div>
 
-        {/* Date / Time in IST */}
         <div className="field">
           <label htmlFor="occurredAt" className="label">
             Consultation date and time (IST)
@@ -241,7 +213,6 @@ export function EncounterForm({
           )}
         </div>
 
-        {/* Clinical Summary */}
         <div className="field">
           <label htmlFor="summary" className="label">
             Findings and notes (optional)

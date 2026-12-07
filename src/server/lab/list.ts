@@ -5,14 +5,6 @@ import { authorize } from "@/server/auth/authorize";
 import { db } from "@/server/db";
 import { ApiError } from "@/server/http";
 
-/**
- * Lists diagnostic lab orders for staff belonging to the fulfilling laboratory.
- *
- * Privacy & Security Guarantees:
- * - Authorizes with action "labOrder:list:lab" (kind: "none")
- * - Scoped strictly to session user's institutionIds (never taken from request parameters)
- * - Returns minimal patient details: patient name only; NO ABHA number, DOB, or gender
- */
 export async function listLabOrders(
   user: SessionUser,
   input: unknown,
@@ -24,7 +16,6 @@ export async function listLabOrders(
 
   const q = LabOrderListQuery.parse(input || {});
 
-  // If lab staff has no associated institution, immediately return empty results
   if (!user.institutionIds || user.institutionIds.length === 0) {
     return {
       items: [],

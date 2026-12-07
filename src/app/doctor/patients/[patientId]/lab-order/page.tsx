@@ -33,7 +33,6 @@ export default async function DoctorLabOrderPage({ params }: PageProps) {
     notFound();
   }
 
-  // Load registered diagnostic laboratories
   const allInstitutions = await listInstitutionChoices();
   const labs = allInstitutions.filter((i) => i.type === "LAB");
 

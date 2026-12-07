@@ -67,7 +67,6 @@ export function PrescribeForm({
   const [isPending, setIsPending] = useState(false);
   const [result, setResult] = useState<{ recordId: string; shareCode: string } | null>(null);
 
-  // React 19 useOptimistic hook with pure addPendingPrescription helper
   const [optimisticPrescriptions, addOptimisticPrescription] = useOptimistic<
     OptimisticPrescription[],
     PrescriptionDraft
@@ -123,7 +122,6 @@ export function PrescribeForm({
       notes: notes.trim() || undefined,
     };
 
-    // Client-side validation with PrescriptionCreate
     const parsed = PrescriptionCreate.safeParse(payload);
     if (!parsed.success) {
       const errors: Record<string, string> = {};
@@ -150,16 +148,13 @@ export function PrescribeForm({
       authorName: doctorName,
     };
 
-    // startTransition required by React useOptimistic
     startTransition(async () => {
-      // 1. Instantly display pending row marked 'Saving'
       addOptimisticPrescription(draft);
 
       try {
         const res = await createPrescription(payload);
 
         if (!res.ok) {
-          // Action returned ok: false -> row disappears upon transition completion, error message shown
           if (res.error.code === "CONSENT_REQUIRED") {
             setFormError(
               "Consent required. You do not have an active consent to write prescriptions for this patient.",
@@ -172,7 +167,6 @@ export function PrescribeForm({
           return;
         }
 
-        // On success: show share code and refresh server state
         showToast("Prescription issued.");
         setResult(res.data);
         router.refresh();
@@ -216,7 +210,6 @@ export function PrescribeForm({
           </div>
         </div>
 
-        {/* Existing Prescriptions List */}
         <section aria-labelledby="prescriptions-heading" className="space-y-4">
           <h2 id="prescriptions-heading" className="text-lg font-bold">
             Prescriptions for {patientName} ({optimisticPrescriptions.length})
@@ -274,7 +267,6 @@ export function PrescribeForm({
           </div>
         )}
 
-        {/* Dynamic Drug Rows */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
@@ -315,7 +307,6 @@ export function PrescribeForm({
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Drug Name */}
                   <div className="field">
                     <label className="label">
                       Medicine name
@@ -333,7 +324,6 @@ export function PrescribeForm({
                     )}
                   </div>
 
-                  {/* Dosage */}
                   <div className="field">
                     <label className="label">
                       Dosage
@@ -351,7 +341,6 @@ export function PrescribeForm({
                     )}
                   </div>
 
-                  {/* Frequency */}
                   <div className="field">
                     <label className="label">
                       Frequency
@@ -369,7 +358,6 @@ export function PrescribeForm({
                     )}
                   </div>
 
-                  {/* Duration in Days */}
                   <div className="field">
                     <label className="label">
                       Duration in days (1 to 90)
@@ -389,7 +377,6 @@ export function PrescribeForm({
                   </div>
                 </div>
 
-                {/* Optional Instructions */}
                 <div className="field mt-3">
                   <label className="label">
                     Instructions (optional)
@@ -418,7 +405,6 @@ export function PrescribeForm({
           )}
         </div>
 
-        {/* Overall Clinical Notes */}
         <div className="field">
           <label htmlFor="notes" className="label">
             Advice for the patient (optional)
@@ -452,7 +438,6 @@ export function PrescribeForm({
         </div>
       </form>
 
-      {/* Optimistic Prescriptions List */}
       <section aria-labelledby="prescriptions-heading" className="space-y-4 pt-4 border-t border-(--border)">
         <div className="flex items-center justify-between">
           <h2 id="prescriptions-heading" className="text-lg font-bold">

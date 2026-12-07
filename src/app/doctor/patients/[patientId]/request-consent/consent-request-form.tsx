@@ -63,7 +63,6 @@ export function ConsentRequestForm({
     setFieldErrors({});
     setFormError(null);
 
-    // Build plain object payload using pure helper
     const payload = buildConsentRequest({
       patientId,
       scopes,
@@ -72,7 +71,6 @@ export function ConsentRequestForm({
       institutionId: hasMultipleInstitutions ? institutionId : undefined,
     });
 
-    // Client-side validation with ConsentRequest schema
     const parsed = ConsentRequest.safeParse(payload);
     if (!parsed.success) {
       const errors: Record<string, string> = {};
@@ -88,7 +86,6 @@ export function ConsentRequestForm({
 
     setIsPending(true);
     try {
-      // Call Harshita's action with a plain object
       const res = await requestConsent(payload);
 
       if (!res.ok) {
@@ -115,7 +112,6 @@ export function ConsentRequestForm({
         return;
       }
 
-      // Check if the returned consent is an already open request
       const isAlreadyOpen =
         existingOpenRequest?.id === res.data.id ||
         new Date().getTime() - new Date(res.data.requestedAt).getTime() > 4000;
@@ -194,7 +190,6 @@ export function ConsentRequestForm({
       )}
 
       <form onSubmit={handleSubmit} className="form-card form-narrow">
-        {/* Scopes */}
         <fieldset className="border-0 p-0 m-0">
           <legend>
             Record types requested (at least one)
@@ -228,7 +223,6 @@ export function ConsentRequestForm({
           )}
         </fieldset>
 
-        {/* Duration */}
         <label className="label">
           Access duration (days)
           <span className="field-hint">Between 1 and 30 days (default: 7)</span>
@@ -246,7 +240,6 @@ export function ConsentRequestForm({
           )}
         </label>
 
-        {/* Purpose */}
         <label className="label">
           Clinical purpose
           <span className="field-hint">Explain why you need this access (3 to 120 characters)</span>
@@ -264,7 +257,6 @@ export function ConsentRequestForm({
           )}
         </label>
 
-        {/* Multi-institution select (only when doctor belongs to > 1 institution, Part C) */}
         {hasMultipleInstitutions && (
           <label className="label">
             Institution requesting for
@@ -288,7 +280,6 @@ export function ConsentRequestForm({
           </label>
         )}
 
-        {/* Submit actions */}
         <div className="form-actions">
           <Link
             href={`/doctor/patients/${encodeURIComponent(patientId)}`}

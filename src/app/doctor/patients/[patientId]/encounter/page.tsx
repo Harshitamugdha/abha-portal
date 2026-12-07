@@ -33,7 +33,6 @@ export default async function DoctorEncounterPage({ params }: PageProps) {
     notFound();
   }
 
-  // Load institutions if doctor belongs to multiple
   let institutions: Array<{ id: string; name: string }> = [];
   if (user.institutionIds && user.institutionIds.length > 1) {
     institutions = await db.institution.findMany({

@@ -32,7 +32,6 @@ export default async function LabDashboardPage({ searchParams }: PageProps) {
     redirect("/staff/login");
   }
 
-  // Strict role redirection: doctors to /doctor, patients to /patient
   if (user.role === "PATIENT") {
     redirect("/patient");
   }
@@ -49,7 +48,6 @@ export default async function LabDashboardPage({ searchParams }: PageProps) {
     rawStatus = params.status.toUpperCase();
   }
 
-  // Status defaults to PENDING if not specified
   let selectedFilter: "PENDING" | "COMPLETED" | "CANCELLED" | "ALL" = "PENDING";
   let queryStatus: LabOrderStatus | undefined = "PENDING";
 

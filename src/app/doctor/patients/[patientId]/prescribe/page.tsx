@@ -20,7 +20,6 @@ export default async function PrescribePage({ params }: PageProps) {
     redirect("/staff/login");
   }
 
-  // Role check: patient opening the prescribe URL is redirected to /patient
   if (user.role === "PATIENT") {
     redirect("/patient");
   }
@@ -37,7 +36,6 @@ export default async function PrescribePage({ params }: PageProps) {
     notFound();
   }
 
-  // Multi-institution support: query institutions if doctor belongs to > 1
   let institutions: Array<{ id: string; name: string }> = [];
   if (user.institutionIds && user.institutionIds.length > 1) {
     institutions = await db.institution.findMany({
@@ -47,7 +45,6 @@ export default async function PrescribePage({ params }: PageProps) {
     });
   }
 
-  // List this patient's prescriptions; catch the consent error in the Server Component and render Consent required
   let initialPrescriptions = [];
   try {
     const page = await listPatientRecords(user, {

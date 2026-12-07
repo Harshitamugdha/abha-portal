@@ -29,7 +29,6 @@ export function Modal({ children, title = "Record details", onClose }: ModalProp
   }, [onClose, router]);
 
   useEffect(() => {
-    // Move focus inside the modal dialog on mount
     dialogRef.current?.focus();
 
     function handleKeyDown(event: KeyboardEvent) {

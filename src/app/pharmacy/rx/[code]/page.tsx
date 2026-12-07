@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { PageHead } from "@/components/ui/page-head";
 import { TopBar } from "@/components/ui/top-bar";
 import { formatIST } from "@/contracts/format";
@@ -27,7 +27,22 @@ export default async function PharmacyRxPage({ params }: PageProps) {
     rx = await lookupPrescription(user, decodedCode);
   } catch (error) {
     if (error instanceof ApiError && (error.code === "NOT_FOUND" || error.code === "FORBIDDEN")) {
-      notFound();
+      return (
+        <>
+          <TopBar name={user.name} links={PHARMACY_LINKS} />
+          <main className="landing">
+            <PageHead kicker={"Share code " + decodedCode} title="Prescription not found" />
+            <div className="container dashboard">
+              <div className="form-card">
+                <p>No valid prescription matches this code. Check the code with the patient. A prescription cannot be used after it expires.</p>
+                <Link href="/pharmacy" className="accent-link">
+                  Try another code
+                </Link>
+              </div>
+            </div>
+          </main>
+        </>
+      );
     }
     throw error;
   }

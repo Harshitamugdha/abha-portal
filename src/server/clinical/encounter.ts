@@ -7,14 +7,6 @@ import { db } from "@/server/db";
 import { ApiError } from "@/server/http";
 import { toRecordDTO } from "@/server/records/list";
 
-/**
- * Creates a new clinical encounter visit record:
- * 1. Validates input with EncounterCreate
- * 2. Authorizes doctor with action "record:create:clinical" (kind: "patient")
- * 3. Assigns institution (single-institution doctor defaults to their institution)
- * 4. Creates HealthRecord (type: "ENCOUNTER")
- * 5. Returns RecordDTO
- */
 export async function writeEncounter(
   user: SessionUser,
   input: EncounterCreate,
@@ -30,7 +22,6 @@ export async function writeEncounter(
     throw new ApiError(decision.code, decision.reason);
   }
 
-  // Determine institution
   let institutionId: string;
   if (user.institutionIds.length === 1) {
     institutionId = user.institutionIds[0];

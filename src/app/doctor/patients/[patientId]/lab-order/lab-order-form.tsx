@@ -90,7 +90,6 @@ export function LabOrderForm({
       tests: trimmedTests,
     };
 
-    // Client-side validation with LabOrderCreate
     const parsed = LabOrderCreate.safeParse(payload);
     if (!parsed.success) {
       const errors: Record<string, string> = {};
@@ -190,7 +189,6 @@ export function LabOrderForm({
       )}
 
       <form onSubmit={handleSubmit} className="form-card form-narrow">
-        {/* Lab Picker */}
         <div className="field">
           <label htmlFor="labSelect" className="label">
             Laboratory
@@ -215,7 +213,6 @@ export function LabOrderForm({
           )}
         </div>
 
-        {/* Quick Suggestion Chips */}
         <div>
           <p className="label">Common tests</p>
           <div className="flex flex-wrap gap-2">
@@ -233,7 +230,6 @@ export function LabOrderForm({
           </div>
         </div>
 
-        {/* Tests List */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <div>
