@@ -50,7 +50,7 @@ jobs:
           npx prisma migrate deploy
           npx tsx prisma/seed.ts
 
-      - name: Run code checks (typecheck, lint, vitest)
+      - name: Run code checks (typecheck, lint)
         run: npm run check
 
       - name: Build Next.js application

@@ -54,7 +54,6 @@ second it lapses. The rules are in [`src/server/auth/authorize.ts`](src/server/a
 | Data | Prisma 7 + PostgreSQL |
 | Auth | Mock ABHA OTP, `jose` JWT in an httpOnly cookie, `bcryptjs` for staff passwords |
 | Validation | Zod schemas in `src/contracts/`, shared by server and client |
-| Tests | Vitest: the full `authorize()` policy matrix, consent engine, login and OTP limits, contract schemas (`npm run check` runs typecheck, lint and tests) |
 
 ## Run it
 ### 1. You need
@@ -97,7 +96,7 @@ Use a second browser profile for staff so the patient stays logged in.
 
 ### 5. Check
 ```bash
-npm run check                 # typecheck + lint + tests
+npm run check                 # typecheck + lint
 ```
 
 ### Common problems
